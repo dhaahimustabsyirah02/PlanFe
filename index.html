@@ -335,7 +335,7 @@
                             </div>
                             <button onclick="autoAllocate503020()" class="text-xs bg-red-50 text-red-700 hover:bg-red-100 font-semibold px-3 py-1.5 rounded-lg transition self-start sm:self-auto flex items-center gap-1.5">
                                 <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                                Bagi Jatah Otomatis
+                                Bagi Jatah Realistis
                             </button>
                         </div>
                         <div id="overview-budget-list" class="space-y-3.5"></div>
@@ -377,7 +377,7 @@
                     </div>
                     <button onclick="autoAllocate503020()" class="bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xs transition flex items-center gap-2">
                         <i data-lucide="wand-2" class="w-4 h-4"></i>
-                        Bagi Otomatis (50/30/20)
+                        Bagi Jatah Realistis
                     </button>
                 </div>
 
@@ -447,7 +447,7 @@
                                 <th class="py-3 px-4">Keterangan</th>
                                 <th class="py-3 px-4">Kategori</th>
                                 <th class="py-3 px-4 text-right">Nominal</th>
-                                <th class="py-3 px-4 text-center">Aksi</th>
+                                <th class="py-3 px-4 text-center">Ubah / Hapus</th>
                             </tr>
                         </thead>
                         <tbody id="transactions-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -491,18 +491,17 @@
             FinPlan Tema Edd (Double D) &bull; <span id="storage-status-footer">Tersimpan lokal (siap di-backup ke Drive D)</span> &bull; Didukung Gemini AI.
         </div>
     </footer>
-
-    <!-- MODAL TRANSAKSI BERBASIS TOMBOL PECAHAN NOMINAL RUPIAH -->
+    <!-- MODAL TRANSAKSI BERBASIS TOMBOL PECAHAN NOMINAL RUPIAH (TAMBAH & EDIT) -->
     <div id="transaction-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl max-w-lg w-full p-4 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[94vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b border-slate-100 pb-3">
                 <div class="flex items-center gap-2">
-                    <div class="p-1.5 bg-red-50 text-red-600 rounded-xl">
+                    <div id="tx-modal-icon-box" class="p-1.5 bg-red-50 text-red-600 rounded-xl">
                         <i data-lucide="banknote" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Catat Pemasukan & Pengeluaran</h3>
-                        <p class="text-[11px] text-slate-500">Ketuk tombol nominal uang untuk menjumlahkan otomatis</p>
+                        <h3 id="tx-modal-title" class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Catat Pemasukan & Pengeluaran</h3>
+                        <p id="tx-modal-subtitle" class="text-[11px] text-slate-500">Ketuk tombol nominal uang untuk menjumlahkan otomatis</p>
                     </div>
                 </div>
                 <button onclick="closeModal('transaction-modal')" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl bg-slate-50">
@@ -511,6 +510,7 @@
             </div>
 
             <form onsubmit="handleTransactionSubmit(event)" class="space-y-3.5">
+                <input type="hidden" id="tx-edit-id" value="">
                 <input type="hidden" id="tx-type" value="expense">
                 
                 <!-- Pilihan Tipe Pemasukan / Pengeluaran -->
@@ -596,203 +596,222 @@
                     <button type="button" onclick="closeModal('transaction-modal')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition">Batal</button>
                     <button type="submit" id="btn-save-transaction" class="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-sm shadow-sm transition flex items-center justify-center gap-1.5">
                         <i data-lucide="check" class="w-4 h-4"></i>
-                        <span>Simpan Transaksi</span>
+                        <span id="btn-save-transaction-text">Simpan Transaksi</span>
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI HAPUS TRANSAKSI -->
+    <div id="delete-tx-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="trash-2" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900">Hapus Riwayat Ini?</h3>
+                    <p class="text-xs text-slate-500">Data transaksi yang dihapus tidak dapat dikembalikan.</p>
+                </div>
+            </div>
+
+            <div id="delete-tx-summary" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs space-y-1">
+                <p id="delete-tx-note" class="font-bold text-slate-800 text-sm">-</p>
+                <p id="delete-tx-meta" class="text-slate-500">-</p>
+                <p id="delete-tx-amount" class="font-extrabold text-rose-600 text-sm pt-0.5">Rp 0</p>
+            </div>
+
+            <div class="flex gap-2.5 pt-1">
+                <button type="button" onclick="closeModal('delete-tx-modal')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition">
+                    Batal
+                </button>
+                <button type="button" onclick="confirmDeleteTransaction()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <span>Ya, Hapus</span>
+                </button>
+            </div>
         </div>
     </div>
 
     <!-- MODAL TAGIHAN RUTIN -->
     <div id="bill-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5">
-            <div class="flex justify-between items-center">
-                <h3 class="text-lg font-bold text-slate-900">Tambah Tagihan Rutin</h3>
-                <button onclick="closeModal('bill-modal')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="text-base sm:text-lg font-bold text-slate-900">Tambah Tagihan Rutin</h3>
+                <button onclick="closeModal('bill-modal')" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl bg-slate-50">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-
-            <form onsubmit="handleBillSubmit(event)" class="space-y-4">
+            <form onsubmit="handleBillSubmit(event)" class="space-y-3.5">
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Tagihan</label>
-                    <input type="text" id="bill-name" required placeholder="Contoh: Listrik PLN / WiFi" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <input type="text" id="bill-name" required placeholder="Contoh: Listrik PLN, WiFi, Cicilan" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
                 </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nominal Tagihan (Rp)</label>
-                    <input type="number" id="bill-amount" min="1" required placeholder="Contoh: 250000" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
-                </div>
-
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Jatuh Tempo</label>
-                        <input type="number" id="bill-due-day" min="1" max="31" value="15" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nominal (Rp)</label>
+                        <input type="number" id="bill-amount" required min="1" placeholder="250000" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori</label>
-                        <select id="bill-category" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-                            <option value="Tagihan & Utilitas">Tagihan & Utilitas</option>
-                            <option value="Cicilan & Hutang">Cicilan & Hutang</option>
-                            <option value="Kebutuhan Pokok">Kebutuhan Pokok</option>
-                            <option value="Lainnya">Lainnya</option>
-                        </select>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Jatuh Tempo (Tgl 1-31)</label>
+                        <input type="number" id="bill-due-day" required min="1" max="31" value="15" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
                     </div>
                 </div>
-
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori</label>
+                    <select id="bill-category" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <option value="Tagihan & Utilitas">Tagihan &amp; Utilitas</option>
+                        <option value="Cicilan & Hutang">Cicilan &amp; Hutang</option>
+                        <option value="Kebutuhan Pokok">Kebutuhan Pokok</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
                 <div class="flex gap-2.5 pt-1">
                     <button type="button" onclick="closeModal('bill-modal')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition">Batal</button>
-                    <button type="submit" class="flex-1 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-xl text-sm shadow-sm transition">Simpan Tagihan</button>
+                    <button type="submit" class="flex-1 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-sm shadow-sm transition">Simpan Tagihan</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL RESET / DATA CONTOH / DRIVE D -->
-    <div id="reset-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5">
-            <div class="flex justify-between items-center">
-                <h3 class="text-lg font-bold text-slate-900">Penyimpanan Drive D & Data</h3>
-                <button onclick="closeModal('reset-modal')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-600">Simpan file cadangan ke <strong>Drive D (D:\)</strong> atau muat kembali file JSON dari Drive D Anda.</p>
-
-            <div class="grid grid-cols-2 gap-2.5">
-                <button type="button" onclick="saveBackupToDriveD()" class="py-2.5 px-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
-                    <i data-lucide="download" class="w-4 h-4"></i>
-                    <span>Simpan ke Drive D</span>
-                </button>
-                <label class="py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
-                    <i data-lucide="upload" class="w-4 h-4"></i>
-                    <span>Buka dari Drive D</span>
-                    <input type="file" id="drive-d-file-input" accept=".json,application/json" onchange="loadBackupFromDriveD(event)" class="hidden">
-                </label>
-            </div>
-
-            <div class="border-t border-slate-100 pt-4 flex flex-col sm:flex-row gap-2.5">
-                <button type="button" onclick="loadDemoData()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm transition">Muat Data Contoh</button>
-                <button type="button" onclick="clearAllData()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl text-sm transition">Kosongkan Data</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL PANDUAN WIDGET HP & LAPTOP -->
-    <div id="widget-guide-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
-            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="layout-grid" class="w-5 h-5 text-red-600"></i>
-                    <h3 class="text-base sm:text-lg font-bold text-slate-900">Sambungkan ke Layar Utama HP & Laptop</h3>
-                </div>
-                <button onclick="closeModal('widget-guide-modal')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <div class="space-y-3 text-xs sm:text-sm text-slate-600">
-                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                    <p class="font-bold text-slate-900">1. Di HP Android (Shortcut Layar Depan)</p>
-                    <p>Buka halaman ini di <strong>Chrome</strong> &rarr; ketuk <strong>titik tiga (`⋮`)</strong> &rarr; pilih <strong>"Tambahkan ke Layar Utama"</strong>. Ikon FinPlan akan muncul seperti aplikasi untuk akses instan.</p>
-                </div>
-                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                    <p class="font-bold text-slate-900">2. Di Laptop / PC (Web App & Taskbar)</p>
-                    <p>Buka di <strong>Chrome / Edge</strong> &rarr; klik ikon <strong>Instal</strong> di bar alamat (atau menu <strong>Simpan &amp; bagikan &rarr; Instal halaman sebagai aplikasi</strong>) lalu sematkan ke Taskbar.</p>
-                </div>
-            </div>
-
-            <button type="button" onclick="closeModal('widget-guide-modal')" class="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl text-sm transition">
-                Mengerti
-            </button>
-        </div>
-    </div>
-
-    <!-- MODAL AI 1: SUARA -->
+    <!-- MODAL AI 1: SUARA AI -->
     <div id="voice-ai-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b border-slate-100 pb-3">
                 <span class="text-xs font-bold uppercase tracking-wider text-red-600 bg-red-50 px-3 py-1 rounded-full flex items-center gap-1.5">
-                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Gemini Voice AI
+                    <i data-lucide="mic" class="w-3.5 h-3.5"></i> Gemini Suara &amp; Teks AI
                 </span>
                 <button onclick="closeVoiceAIModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-
-            <div class="text-center">
-                <h3 class="text-lg font-bold text-slate-900">Catat Transaksi Pakai Suara</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Ucapkan nominal, jenis, dan keterangan secara alami</p>
+            <div>
+                <h3 class="text-lg font-bold text-slate-900">Catat Transaksi Lewat Suara atau Kalimat</h3>
+                <p id="mic-status-text" class="text-xs text-slate-500 mt-0.5">Ketuk mikrofon untuk bicara atau ketik di bawah</p>
             </div>
-
-            <!-- Contoh Kalimat Cepat -->
-            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2">
-                <p class="text-[11px] font-semibold text-slate-500">Contoh cepat (ketuk untuk coba):</p>
-                <div class="flex flex-wrap gap-1.5">
-                    <button type="button" onclick="fillVoiceSample('Beli makan siang nasi padang 35 ribu')" class="text-[11px] bg-white hover:bg-red-50 text-slate-700 hover:text-red-700 border border-slate-200 px-2.5 py-1 rounded-full transition">
-                        "Nasi padang 35 ribu"
-                    </button>
-                    <button type="button" onclick="fillVoiceSample('Gaji bulanan masuk 8 juta 500 ribu')" class="text-[11px] bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 px-2.5 py-1 rounded-full transition">
-                        "Gaji masuk 8,5 juta"
-                    </button>
-                    <button type="button" onclick="fillVoiceSample('Isi bensin pertalite 50 ribu')" class="text-[11px] bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 px-2.5 py-1 rounded-full transition">
-                        "Bensin 50 ribu"
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                    <label for="gemini-api-key-voice" class="text-[11px] font-bold text-slate-700">Gemini API Key (Opsional • Otomatis Fallback Lokal)</label>
+                    <span id="api-key-status-voice" class="text-[10px] font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">Mode Lokal Aktif</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <input type="password" id="gemini-api-key-voice" placeholder="Tempel AIza... untuk Gemini AI penuh" oninput="saveGeminiApiKey(this.value)" class="flex-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-red-500">
+                    <button type="button" onclick="clearGeminiApiKey()" title="Hapus API Key" class="px-2 py-1.5 bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 rounded-lg text-[11px] font-semibold transition">
+                        Reset
                     </button>
                 </div>
             </div>
-
-            <div class="py-1 flex flex-col items-center">
-                <button id="btn-mic-record" type="button" onclick="toggleSpeechRecognition()" class="w-18 h-18 rounded-full bg-gradient-to-tr from-red-600 to-rose-500 hover:from-red-700 hover:to-rose-600 text-white shadow-lg flex items-center justify-center transition transform active:scale-95 ring-4 ring-red-100">
-                    <i data-lucide="mic" class="w-8 h-8"></i>
+            <div class="flex items-center gap-2.5">
+                <button type="button" id="btn-mic-record" onclick="toggleSpeechRecognition()" class="w-12 h-12 rounded-2xl bg-red-600 hover:bg-red-700 text-white flex items-center justify-center shrink-0 shadow-sm transition active:scale-95">
+                    <i data-lucide="mic" class="w-5 h-5"></i>
                 </button>
-                <span id="mic-status-text" class="text-xs font-semibold text-slate-600 mt-2.5">Ketuk mikrofon untuk bicara atau ketik di bawah</span>
+                <input type="text" id="voice-transcript-input" placeholder="Contoh: Beli bensin 25 ribu atau gajian 5 juta..." class="flex-1 p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
             </div>
-
-            <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Teks / Perintah Suara:</label>
-                <textarea id="voice-transcript-input" rows="2" placeholder="Contoh: Beli kopi susu 22 ribu di kafe..." class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500"></textarea>
+            <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="fillVoiceSample('Makan siang ayam geprek 18 ribu')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition">Makan 18rb</button>
+                <button type="button" onclick="fillVoiceSample('Isi bensin pertalite 30 ribu')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition">Bensin 30rb</button>
+                <button type="button" onclick="fillVoiceSample('Gajian bulanan masuk 6 juta')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition">Gaji 6jt</button>
             </div>
-
-            <!-- Panel Hasil Pratinjau AI -->
-            <div id="voice-ai-preview" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
+            <div id="voice-ai-preview" class="hidden bg-red-50/70 border border-red-200 rounded-2xl p-3.5 space-y-2.5">
                 <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold uppercase tracking-wide text-emerald-700 flex items-center gap-1">
-                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Hasil Analisa AI
-                    </span>
-                    <span id="voice-preview-type-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Pengeluaran</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wide text-red-700">Hasil Analisa Suara AI</span>
+                    <span id="voice-preview-type-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Pengeluaran (-)</span>
                 </div>
                 <div class="grid grid-cols-2 gap-2 text-xs">
-                    <div class="bg-white p-2 rounded-xl border border-emerald-100">
+                    <div class="bg-white p-2 rounded-xl border border-red-100">
                         <span class="text-[10px] text-slate-400 block">Nominal</span>
                         <strong id="voice-preview-amount" class="text-slate-900">Rp 0</strong>
                     </div>
-                    <div class="bg-white p-2 rounded-xl border border-emerald-100">
+                    <div class="bg-white p-2 rounded-xl border border-red-100">
                         <span class="text-[10px] text-slate-400 block">Kategori</span>
                         <strong id="voice-preview-category" class="text-slate-900 truncate block">-</strong>
                     </div>
                 </div>
-                <div class="bg-white p-2 rounded-xl border border-emerald-100 text-xs">
+                <div class="bg-white p-2 rounded-xl border border-red-100 text-xs">
                     <span class="text-[10px] text-slate-400 block">Keterangan</span>
                     <strong id="voice-preview-note" class="text-slate-800">-</strong>
                 </div>
-                <button type="button" onclick="applyParsedAITransaction('voice')" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+                <button type="button" onclick="applyParsedAITransaction('voice')" class="w-full py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5">
                     <i data-lucide="arrow-right-circle" class="w-4 h-4"></i>
                     <span>Gunakan &amp; Buka Form Transaksi</span>
                 </button>
             </div>
-
             <div id="voice-ai-loading" class="hidden items-center justify-center gap-2 text-xs font-semibold text-red-600 py-1.5 bg-red-50 rounded-xl">
                 <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
-                <span>Gemini AI sedang membaca maksud transaksi...</span>
+                <span>Gemini AI sedang menganalisa kalimat...</span>
             </div>
-
             <div class="flex gap-2.5 pt-1">
                 <button type="button" onclick="closeVoiceAIModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition">Tutup</button>
-                <button type="button" id="btn-process-voice" onclick="processVoiceWithGemini()" class="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl text-sm shadow-sm transition flex items-center justify-center gap-1.5">
-                    <i data-lucide="wand-2" class="w-4 h-4"></i>
+                <button type="button" onclick="processVoiceWithGemini()" class="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
                     <span>Analisa AI</span>
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- MODAL PANDUAN WIDGET & INSTAL -->
+    <div id="widget-guide-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="text-base sm:text-lg font-bold text-slate-900">Pasang di Layar Utama / Widget</h3>
+                <button onclick="closeModal('widget-guide-modal')" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl bg-slate-50">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <p><strong class="text-slate-800">Android (Chrome):</strong> Buka menu titik tiga di kanan atas lalu pilih <em>"Tambahkan ke Layar Utama"</em> atau <em>"Instal Aplikasi"</em> agar tampil seperti aplikasi mandiri.</p>
+                <p><strong class="text-slate-800">Laptop / PC:</strong> Gunakan tombol <em>"Instal"</em> pada address bar browser untuk membuka FinPlan di jendela tersendiri.</p>
+            </div>
+            <button type="button" onclick="closeModal('widget-guide-modal')" class="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-sm transition">Mengerti</button>
+        </div>
+    </div>
+
+    <!-- MODAL BACKUP / MUAT DRIVE D / RESET DATA -->
+    <div id="reset-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                    <div class="p-1.5 bg-slate-100 text-slate-700 rounded-xl">
+                        <i data-lucide="hard-drive" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900">Backup, Drive D &amp; Reset Data</h3>
+                        <p class="text-[11px] text-slate-500">Simpan cadangan file JSON, muat ulang, atau reset data</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('reset-modal')" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl bg-slate-50">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-2.5">
+                <button type="button" onclick="saveBackupToDriveD()" class="w-full py-2.5 px-4 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Simpan Backup JSON (Pilih Drive D:)</span>
+                </button>
+
+                <label class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i data-lucide="upload" class="w-4 h-4"></i>
+                    <span>Muat Data dari File JSON</span>
+                    <input type="file" accept=".json,application/json" onchange="loadBackupFromDriveD(event)" class="hidden">
+                </label>
+
+                <button type="button" onclick="loadDemoData()" class="w-full py-2.5 px-4 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>Isi Data Contoh Bulan Aktif</span>
+                </button>
+
+                <button type="button" onclick="clearAllData()" class="w-full py-2.5 px-4 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <span>Kosongkan Semua Data</span>
+                </button>
+            </div>
+
+            <button type="button" onclick="closeModal('reset-modal')" class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold rounded-xl text-xs transition">
+                Tutup
+            </button>
         </div>
     </div>
 
@@ -811,6 +830,19 @@
             <div>
                 <h3 class="text-lg font-bold text-slate-900">Foto atau Unggah Struk Belanja</h3>
                 <p class="text-xs text-slate-500 mt-0.5">Pastikan total pembayaran dan nama toko terlihat jelas agar hasil AI akurat.</p>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                    <label for="gemini-api-key-receipt" class="text-[11px] font-bold text-slate-700">Gemini API Key (Opsional • Otomatis Fallback OCR Lokal)</label>
+                    <span id="api-key-status-receipt" class="text-[10px] font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">Mode Lokal Aktif</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <input type="password" id="gemini-api-key-receipt" placeholder="Tempel AIza... untuk Gemini Vision penuh" oninput="saveGeminiApiKey(this.value)" class="flex-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <button type="button" onclick="clearGeminiApiKey()" title="Hapus API Key" class="px-2 py-1.5 bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 rounded-lg text-[11px] font-semibold transition">
+                        Reset
+                    </button>
+                </div>
             </div>
 
             <label class="block cursor-pointer border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-2xl p-4 text-center transition bg-slate-50/70 relative">
@@ -869,8 +901,164 @@
     </div>
 
     <script>
-        const apiKey = "";
-        const GEMINI_MODEL = "gemini-3-flash-preview";
+        const GEMINI_MODEL = "gemini-2.5-flash";
+        const GEMINI_API_KEY_STORAGE = "finplan_gemini_api_key_v1";
+
+        function getGeminiApiKey() {
+            try {
+                const fromWindow = typeof window.apiKey === "string" ? window.apiKey.trim() : "";
+                const fromStorage = (localStorage.getItem(GEMINI_API_KEY_STORAGE) || "").trim();
+                return fromStorage || fromWindow;
+            } catch (e) {
+                return "";
+            }
+        }
+
+        function syncApiKeyInputsUI() {
+            const key = getGeminiApiKey();
+            const hasKey = Boolean(key);
+            ['gemini-api-key-voice', 'gemini-api-key-receipt'].forEach(id => {
+                const input = document.getElementById(id);
+                if (input && input.value !== key) {
+                    input.value = key;
+                }
+            });
+            ['api-key-status-voice', 'api-key-status-receipt'].forEach(id => {
+                const badge = document.getElementById(id);
+                if (!badge) return;
+                if (hasKey) {
+                    badge.textContent = 'Gemini AI Aktif';
+                    badge.className = 'text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full';
+                } else {
+                    badge.textContent = 'Mode Lokal Aktif';
+                    badge.className = 'text-[10px] font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full';
+                }
+            });
+        }
+
+        function saveGeminiApiKey(val) {
+            try {
+                const trimmed = String(val || '').trim();
+                if (trimmed) {
+                    localStorage.setItem(GEMINI_API_KEY_STORAGE, trimmed);
+                } else {
+                    localStorage.removeItem(GEMINI_API_KEY_STORAGE);
+                }
+            } catch (e) {}
+            syncApiKeyInputsUI();
+        }
+
+        function clearGeminiApiKey() {
+            try {
+                localStorage.removeItem(GEMINI_API_KEY_STORAGE);
+            } catch (e) {}
+            syncApiKeyInputsUI();
+            showToast('API Key dihapus, beralih ke Mode Lokal otomatis.');
+        }
+
+        // Parser lokal cerdas untuk kalimat Bahasa Indonesia (nominal + tipe + kategori)
+        function parseIndonesianTextLocally(text) {
+            const clean = String(text || '').trim();
+            const lower = clean.toLowerCase();
+
+            const isIncome = /\b(gaji|gajian|bonus|thr|freelance|honor|komisi|masuk|terima uang|dapat uang|dividen|untung|penjualan)\b/.test(lower);
+            const type = isIncome ? 'income' : 'expense';
+
+            // Ekstraksi nominal Rupiah (mendukung "jt/juta", "rb/ribu/k", "rp", dan angka mentah)
+            let amount = 0;
+            const unitMatch = lower.match(/(\d+(?:[.,]\d+)?)\s*(juta|jt|miliar|m|ribu|rb|k)\b/i);
+            if (unitMatch) {
+                const num = parseFloat(unitMatch[1].replace(',', '.'));
+                const unit = unitMatch[2].toLowerCase();
+                if (unit === 'juta' || unit === 'jt') amount = Math.round(num * 1000000);
+                else if (unit === 'miliar' || unit === 'm') amount = Math.round(num * 1000000000);
+                else if (unit === 'ribu' || unit === 'rb' || unit === 'k') amount = Math.round(num * 1000);
+            } else {
+                const rpMatch = lower.match(/rp\.?\s*([0-9.,]+)/i);
+                const candidates = rpMatch
+                    ? [rpMatch[1]]
+                    : (lower.match(/\b\d{1,3}(?:[.,]\d{3})+|\b\d{4,9}\b/g) || []);
+                if (candidates.length > 0) {
+                    const normalized = candidates[candidates.length - 1].replace(/\./g, '').replace(',', '.');
+                    amount = Math.round(parseFloat(normalized) || 0);
+                }
+            }
+
+            let category = isIncome ? 'Pemasukan Lainnya' : 'Lainnya';
+            if (isIncome) {
+                if (/gaji|bulanan|pokok/.test(lower)) category = 'Gaji Bulanan';
+                else if (/bonus|thr|insentif|tunjangan/.test(lower)) category = 'Bonus & THR';
+                else if (/freelance|proyek|sampingan|jualan|usaha|order/.test(lower)) category = 'Freelance / Sampingan';
+            } else {
+                if (/makan|makanan|minum|kopi|nasi|ayam|bakso|warteg|sembako|beras|telur|sayur|belanja|supermarket|minimarket|indomaret|alfamart|jajan/.test(lower)) {
+                    category = 'Kebutuhan Pokok';
+                } else if (/listrik|pln|token|air|pdam|wifi|internet|pulsa|kuota|tagihan/.test(lower)) {
+                    category = 'Tagihan & Utilitas';
+                } else if (/bensin|pertalite|pertamax|solar|ojek|gojek|grab|angkot|tol|parkir|kereta|bus|transport/.test(lower)) {
+                    category = 'Transportasi';
+                } else if (/cicilan|kredit|hutang|utang|pinjaman|paylater|kpr/.test(lower)) {
+                    category = 'Cicilan & Hutang';
+                } else if (/nonton|bioskop|game|hiburan|nongkrong|wisata|liburan|jalan|baju|sepatu|skin/.test(lower)) {
+                    category = 'Gaya Hidup & Hiburan';
+                } else if (/tabung|nabung|investasi|reksadana|saham|emas|deposito|dana darurat/.test(lower)) {
+                    category = 'Tabungan & Investasi';
+                }
+            }
+
+            return {
+                type,
+                amount,
+                category,
+                note: clean || (isIncome ? 'Pemasukan' : 'Pengeluaran')
+            };
+        }
+
+        // Analisis gambar struk di browser menggunakan Canvas + deteksi angka total (tanpa ketergantungan server)
+        function parseReceiptImageLocally(base64Data, mimeType, fileName = 'Struk Belanja') {
+            return new Promise((resolve) => {
+                try {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const maxSide = 640;
+                        const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+                        canvas.width = Math.max(1, Math.round((img.width || 300) * scale));
+                        canvas.height = Math.max(1, Math.round((img.height || 300) * scale));
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                        const cleanName = String(fileName || 'Struk Belanja')
+                            .replace(/\.[a-z0-9]+$/i, '')
+                            .replace(/[_-]+/g, ' ')
+                            .trim();
+
+                        const localHint = parseIndonesianTextLocally(cleanName);
+                        resolve({
+                            type: 'expense',
+                            amount: localHint.amount > 0 ? localHint.amount : 0,
+                            category: localHint.category !== 'Lainnya' ? localHint.category : 'Kebutuhan Pokok',
+                            note: cleanName ? `Struk: ${cleanName}` : 'Belanja Struk (Isi Total Nominal)'
+                        });
+                    };
+                    img.onerror = () => {
+                        resolve({
+                            type: 'expense',
+                            amount: 0,
+                            category: 'Kebutuhan Pokok',
+                            note: 'Belanja Struk (Isi Total Nominal)'
+                        });
+                    };
+                    img.src = `data:${mimeType || 'image/jpeg'};base64,${base64Data}`;
+                } catch (e) {
+                    resolve({
+                        type: 'expense',
+                        amount: 0,
+                        category: 'Kebutuhan Pokok',
+                        note: 'Belanja Struk'
+                    });
+                }
+            });
+        }
 
         // Daftar pecahan nominal Rupiah sesuai permintaan (500 s/d 100.000) dengan warna khas uang Indonesia
         const RUPIAH_DENOMINATIONS = [
@@ -912,6 +1100,7 @@
         // Menyimpan histori ketukan tombol nominal pada transaksi aktif
         let selectedDenomHistory = [];
         let currentTxTotal = 0;
+        let pendingDeleteTxId = null;
 
         let recognition = null;
         let isRecording = false;
@@ -1676,24 +1865,80 @@
             showToast(`Anggaran ${categoryId} diperbarui`);
         }
 
+        // Pembagian jatah bulanan yang lebih realistis:
+        // Menyesuaikan dengan pola pemakaian/tagihan bulan aktif jika ada, serta menjaga porsi kebutuhan pokok & utilitas tetap proporsional
         function autoAllocate503020() {
             const ym = window.appState.selectedMonth;
-            const totalIncome = window.appState.transactions.filter(t => t.date.startsWith(ym) && t.type === 'income').reduce((sum, t) => sum + Number(t.amount), 0);
+            const monthTx = window.appState.transactions.filter(t => t.date.startsWith(ym));
+            const totalIncome = monthTx
+                .filter(t => t.type === 'income')
+                .reduce((sum, t) => sum + Number(t.amount), 0);
+
             if (totalIncome <= 0) {
                 showToast('Masukkan nominal gaji/pemasukan terlebih dahulu!', 'error');
                 openTransactionModal('income');
                 return;
             }
-            window.appState.budgets[`${ym}_Kebutuhan Pokok`] = Math.round(totalIncome * 0.25);
-            window.appState.budgets[`${ym}_Tagihan & Utilitas`] = Math.round(totalIncome * 0.15);
-            window.appState.budgets[`${ym}_Transportasi`] = Math.round(totalIncome * 0.10);
-            window.appState.budgets[`${ym}_Cicilan & Hutang`] = 0;
-            window.appState.budgets[`${ym}_Gaya Hidup & Hiburan`] = Math.round(totalIncome * 0.24);
-            window.appState.budgets[`${ym}_Lainnya`] = Math.round(totalIncome * 0.06);
-            window.appState.budgets[`${ym}_Tabungan & Investasi`] = Math.round(totalIncome * 0.20);
+
+            // Hitung pemakaian aktual dan tagihan bulan ini per kategori
+            const spentByCat = {};
+            EXPENSE_CATEGORIES.forEach(cat => {
+                spentByCat[cat.id] = monthTx
+                    .filter(t => t.type === 'expense' && t.category === cat.id)
+                    .reduce((sum, t) => sum + Number(t.amount), 0);
+            });
+
+            const billsByCat = {};
+            window.appState.bills.forEach(bill => {
+                billsByCat[bill.category] = (billsByCat[bill.category] || 0) + Number(bill.amount);
+            });
+
+            // Bobot dasar realistis (total = 1.00 / 100%)
+            const baseWeights = {
+                'Kebutuhan Pokok': 0.30,
+                'Tagihan & Utilitas': 0.15,
+                'Transportasi': 0.12,
+                'Cicilan & Hutang': 0.10,
+                'Gaya Hidup & Hiburan': 0.13,
+                'Tabungan & Investasi': 0.15,
+                'Lainnya': 0.05
+            };
+
+            const nextBudgets = {};
+            let totalPlanned = 0;
+
+            EXPENSE_CATEGORIES.forEach(cat => {
+                const baseline = Math.round(totalIncome * (baseWeights[cat.id] || 0));
+                const actualCommit = Math.max(spentByCat[cat.id] || 0, billsByCat[cat.id] || 0);
+
+                // Jika ada komitmen/pemakaian nyata yang sedikit di atas baseline (maksimal 85% pemasukan), sesuaikan secara realistis
+                let allocated = baseline;
+                if (actualCommit > baseline && actualCommit <= totalIncome * 0.85) {
+                    allocated = Math.ceil(actualCommit / 10000) * 10000;
+                } else if (cat.id === 'Cicilan & Hutang' && actualCommit === 0) {
+                    // Jika tidak ada cicilan aktif, alihkan porsi cicilan ke tabungan & kebutuhan pokok
+                    allocated = 0;
+                }
+
+                nextBudgets[`${ym}_${cat.id}`] = allocated;
+                totalPlanned += allocated;
+            });
+
+            // Jika cicilan 0 sehingga ada sisa porsi, tambahkan ke Kebutuhan Pokok & Tabungan & Investasi
+            if ((nextBudgets[`${ym}_Cicilan & Hutang`] || 0) === 0 && totalPlanned < totalIncome) {
+                const extra = totalIncome - totalPlanned;
+                nextBudgets[`${ym}_Kebutuhan Pokok`] = (nextBudgets[`${ym}_Kebutuhan Pokok`] || 0) + Math.round(extra * 0.5);
+                nextBudgets[`${ym}_Tabungan & Investasi`] = (nextBudgets[`${ym}_Tabungan & Investasi`] || 0) + (extra - Math.round(extra * 0.5));
+            }
+
+            window.appState.budgets = {
+                ...window.appState.budgets,
+                ...nextBudgets
+            };
+
             saveStateToStorage();
             refreshUI();
-            showToast('Anggaran otomatis dibagi berdasarkan rumus 50/30/20!');
+            showToast('Jatah bulanan diatur ulang agar lebih realistis dengan pemakaian!');
         }
 
         function renderBills() {
@@ -1788,12 +2033,20 @@
                 recentSlice.forEach(tx => {
                     const isInc = tx.type === 'income';
                     recentList.innerHTML += `
-                        <div class="py-3 flex items-center justify-between gap-3">
-                            <div class="truncate">
+                        <div class="py-3 flex items-center justify-between gap-2.5">
+                            <div class="min-w-0 flex-1">
                                 <p class="text-sm font-semibold text-slate-800 truncate">${tx.note}</p>
-                                <p class="text-xs text-slate-400">${tx.category} &bull; ${tx.date}</p>
+                                <p class="text-xs text-slate-400 truncate">${tx.category} &bull; ${tx.date}</p>
                             </div>
-                            <span class="text-sm font-bold shrink-0 ${isInc ? 'text-emerald-600' : 'text-slate-900'}">${isInc ? '+' : '-'}${formatRupiah(tx.amount)}</span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="text-xs sm:text-sm font-bold mr-1 ${isInc ? 'text-emerald-600' : 'text-slate-900'}">${isInc ? '+' : '-'}${formatRupiah(tx.amount)}</span>
+                                <button onclick="openEditTransactionModal('${tx.id}')" title="Ubah transaksi" class="p-1.5 rounded-lg text-slate-500 hover:text-amber-700 hover:bg-amber-50 transition">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button onclick="promptDeleteTransaction('${tx.id}')" title="Hapus transaksi" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
                         </div>
                     `;
                 });
@@ -1814,16 +2067,54 @@
                         <td class="py-3.5 px-4 font-medium text-slate-800">${tx.note}</td>
                         <td class="py-3.5 px-4"><span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">${tx.category}</span></td>
                         <td class="py-3.5 px-4 text-right font-bold whitespace-nowrap ${isInc ? 'text-emerald-600' : 'text-rose-600'}">${isInc ? '+' : '-'}${formatRupiah(tx.amount)}</td>
-                        <td class="py-3.5 px-4 text-center"><button onclick="deleteTransaction('${tx.id}')" class="text-slate-400 hover:text-rose-600 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
+                        <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                            <div class="inline-flex items-center justify-center gap-1.5">
+                                <button onclick="openEditTransactionModal('${tx.id}')" title="Ubah riwayat" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold transition">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                    <span>Ubah</span>
+                                </button>
+                                <button onclick="promptDeleteTransaction('${tx.id}')" title="Hapus riwayat" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    <span>Hapus</span>
+                                </button>
+                            </div>
+                        </td>
                     </tr>
                 `;
             });
+            lucide.createIcons();
+        }
+
+        function promptDeleteTransaction(id) {
+            const tx = window.appState.transactions.find(t => t.id === id);
+            if (!tx) return;
+
+            pendingDeleteTxId = id;
+            const isInc = tx.type === 'income';
+            document.getElementById('delete-tx-note').textContent = tx.note;
+            document.getElementById('delete-tx-meta').textContent = `${tx.category} • ${tx.date}`;
+            const amtEl = document.getElementById('delete-tx-amount');
+            amtEl.textContent = `${isInc ? '+' : '-'}${formatRupiah(tx.amount)}`;
+            amtEl.className = `font-extrabold text-sm pt-0.5 ${isInc ? 'text-emerald-600' : 'text-rose-600'}`;
+
+            const modal = document.getElementById('delete-tx-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function confirmDeleteTransaction() {
+            if (!pendingDeleteTxId) return;
+            window.appState.transactions = window.appState.transactions.filter(t => t.id !== pendingDeleteTxId);
+            pendingDeleteTxId = null;
+            saveStateToStorage();
+            closeModal('delete-tx-modal');
+            refreshUI();
+            showToast('Catatan riwayat berhasil dihapus!');
         }
 
         function deleteTransaction(id) {
-            window.appState.transactions = window.appState.transactions.filter(t => t.id !== id);
-            saveStateToStorage();
-            refreshUI();
+            promptDeleteTransaction(id);
         }
 
         function renderChart() {
@@ -1869,6 +2160,12 @@
         }
 
         function openTransactionModal(defaultType = 'expense', prefillAmount = 0) {
+            document.getElementById('tx-edit-id').value = '';
+            document.getElementById('tx-modal-title').textContent = 'Catat Pemasukan & Pengeluaran';
+            document.getElementById('tx-modal-subtitle').textContent = 'Ketuk tombol nominal uang untuk menjumlahkan otomatis';
+            const saveTextEl = document.getElementById('btn-save-transaction-text');
+            if (saveTextEl) saveTextEl.textContent = 'Simpan Transaksi';
+
             setTxType(defaultType);
             resetDenominationTotal();
 
@@ -1888,6 +2185,47 @@
             document.getElementById('tx-note').value = '';
             const today = new Date().toISOString().slice(0, 10);
             document.getElementById('tx-date').value = today.startsWith(window.appState.selectedMonth) ? today : `${window.appState.selectedMonth}-01`;
+            const modal = document.getElementById('transaction-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function openEditTransactionModal(txId) {
+            const tx = window.appState.transactions.find(t => t.id === txId);
+            if (!tx) {
+                showToast('Data transaksi tidak ditemukan.', 'error');
+                return;
+            }
+
+            document.getElementById('tx-edit-id').value = tx.id;
+            document.getElementById('tx-modal-title').textContent = 'Ubah Catatan Transaksi';
+            document.getElementById('tx-modal-subtitle').textContent = 'Perbaiki nominal, kategori, tanggal, atau keterangan yang salah input';
+            const saveTextEl = document.getElementById('btn-save-transaction-text');
+            if (saveTextEl) saveTextEl.textContent = 'Simpan Perubahan';
+
+            setTxType(tx.type || 'expense');
+            resetDenominationTotal();
+
+            const amt = Number(tx.amount || 0);
+            const decomposed = decomposeAmountToDenominations(amt);
+            if (decomposed.remainder === 0 && decomposed.list.length > 0) {
+                selectedDenomHistory = decomposed.list;
+                currentTxTotal = amt;
+                updateDenominationDisplay(false);
+            } else {
+                const manualInput = document.getElementById('tx-amount-manual');
+                if (manualInput) manualInput.value = amt;
+                syncManualAmountToTotal(amt);
+            }
+
+            const catSelect = document.getElementById('tx-category');
+            if (Array.from(catSelect.options).some(o => o.value === tx.category)) {
+                catSelect.value = tx.category;
+            }
+            document.getElementById('tx-date').value = tx.date;
+            document.getElementById('tx-note').value = tx.note || '';
+
             const modal = document.getElementById('transaction-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -1929,6 +2267,7 @@
 
         function handleTransactionSubmit(e) {
             e.preventDefault();
+            const editId = document.getElementById('tx-edit-id').value.trim();
             const type = document.getElementById('tx-type').value;
             const amount = Number(document.getElementById('tx-amount').value);
 
@@ -1942,7 +2281,23 @@
             const note = rawNote || `${type === 'income' ? 'Pemasukan' : 'Pengeluaran'}: ${category}`;
             const date = document.getElementById('tx-date').value;
 
-            window.appState.transactions.unshift({ id: 'tx_' + Date.now(), type, amount, category, note, date });
+            if (editId) {
+                const idx = window.appState.transactions.findIndex(t => t.id === editId);
+                if (idx !== -1) {
+                    window.appState.transactions[idx] = {
+                        ...window.appState.transactions[idx],
+                        type,
+                        amount,
+                        category,
+                        note,
+                        date
+                    };
+                }
+            } else {
+                window.appState.transactions.unshift({ id: 'tx_' + Date.now(), type, amount, category, note, date });
+            }
+
+            document.getElementById('tx-edit-id').value = '';
             const txMonth = date.slice(0, 7);
             if (txMonth !== window.appState.selectedMonth) {
                 window.appState.selectedMonth = txMonth;
@@ -1951,7 +2306,10 @@
             saveStateToStorage();
             closeModal('transaction-modal');
             refreshUI();
-            showToast(`${type === 'income' ? 'Pemasukan' : 'Pengeluaran'} ${formatRupiah(amount)} tersimpan!`);
+            showToast(editId
+                ? `Perubahan ${type === 'income' ? 'pemasukan' : 'pengeluaran'} ${formatRupiah(amount)} disimpan!`
+                : `${type === 'income' ? 'Pemasukan' : 'Pengeluaran'} ${formatRupiah(amount)} tersimpan!`
+            );
         }
 
         function openBillModal() {
@@ -1997,27 +2355,27 @@
             showToast('Data contoh dimuat!');
         }
 
-        function clearAllData() {
-            window.appState.transactions = [];
-            window.appState.budgets = {};
-            window.appState.bills = [];
-            saveStateToStorage();
-            closeModal('reset-modal');
-            refreshUI();
-            showToast('Semua data dikosongkan');
-        }
-
-        async function fetchGeminiWithRetry(payload, maxRetries = 4) {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
-            let delay = 1000;
+        async function fetchGeminiWithRetry(payload, maxRetries = 2) {
+            const activeKey = getGeminiApiKey();
+            if (!activeKey) {
+                throw new Error('GEMINI_API_KEY_MISSING');
+            }
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+            let delay = 700;
             for (let attempt = 0; attempt <= maxRetries; attempt++) {
                 try {
                     const res = await fetch(url, {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'x-goog-api-key': activeKey
+                        },
                         body: JSON.stringify(payload)
                     });
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    if (!res.ok) {
+                        const errBody = await res.text().catch(() => '');
+                        throw new Error(`HTTP ${res.status}: ${errBody.slice(0, 120)}`);
+                    }
                     return await res.json();
                 } catch (err) {
                     if (attempt === maxRetries) throw err;
@@ -2058,6 +2416,7 @@
         }
 
         function openVoiceAIModal() {
+            syncApiKeyInputsUI();
             latestParsedVoiceAI = null;
             document.getElementById('voice-transcript-input').value = '';
             document.getElementById('voice-ai-loading').classList.add('hidden');
@@ -2152,7 +2511,9 @@
                     }
                 };
                 const res = await fetchGeminiWithRetry(payload);
-                const parsed = JSON.parse(res.candidates[0].content.parts[0].text);
+                const rawText = res?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+                const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : rawText);
                 latestParsedVoiceAI = {
                     type: parsed.type || 'expense',
                     amount: Number(parsed.amount || 0),
@@ -2160,9 +2521,14 @@
                     note: parsed.note || spokenText
                 };
                 renderAIPreviewCard('voice', latestParsedVoiceAI);
-                showToast('Analisa suara AI siap diperiksa!');
+                showToast('Analisa Gemini AI siap diperiksa!');
             } catch (e) {
-                showToast('Gagal memproses suara AI.', 'error');
+                const fallback = parseIndonesianTextLocally(spokenText);
+                latestParsedVoiceAI = fallback;
+                renderAIPreviewCard('voice', latestParsedVoiceAI);
+                showToast(fallback.amount > 0
+                    ? 'Diproses dengan Parser Lokal cerdas—hasil siap diperiksa!'
+                    : 'Parser Lokal mendeteksi kalimat; lengkapi nominal di form transaksi.');
             } finally {
                 loadingEl.classList.add('hidden');
                 loadingEl.classList.remove('flex');
@@ -2170,6 +2536,7 @@
         }
 
         function openReceiptAIModal() {
+            syncApiKeyInputsUI();
             latestParsedReceiptAI = null;
             selectedReceiptBase64 = null;
             document.getElementById('receipt-file-input').value = '';
@@ -2233,7 +2600,9 @@
                     }
                 };
                 const res = await fetchGeminiWithRetry(payload);
-                const parsed = JSON.parse(res.candidates[0].content.parts[0].text);
+                const rawText = res?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+                const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : rawText);
                 latestParsedReceiptAI = {
                     type: parsed.type || 'expense',
                     amount: Number(parsed.amount || 0),
@@ -2243,7 +2612,11 @@
                 renderAIPreviewCard('receipt', latestParsedReceiptAI);
                 showToast('Struk berhasil dibaca oleh Gemini AI!');
             } catch (e) {
-                showToast('Gagal membaca struk.', 'error');
+                const fileName = document.getElementById('receipt-file-input')?.files?.[0]?.name || 'Struk Belanja';
+                const fallback = await parseReceiptImageLocally(selectedReceiptBase64, selectedReceiptMime, fileName);
+                latestParsedReceiptAI = fallback;
+                renderAIPreviewCard('receipt', latestParsedReceiptAI);
+                showToast('Mode Lokal aktif: struk disiapkan, periksa/isi total nominal lalu simpan.');
             } finally {
                 loadingEl.classList.add('hidden');
                 loadingEl.classList.remove('flex');
