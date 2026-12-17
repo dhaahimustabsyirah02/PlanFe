@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
-  <meta name="theme-color" content="#065f46" />
+  <meta name="theme-color" content="#075e54" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -34,7 +34,7 @@
       overflow-x: hidden;
     }
 
-    /* Lock body scroll cleanly only when in Mobile Chat mode so keyboard resize feels native */
+    /* Lock body scroll cleanly only when in Mobile Chat mode */
     body.mobile-chat-active {
       overflow: hidden;
       overscroll-behavior-y: none;
@@ -58,25 +58,54 @@
 
     /* Fluid Spring Bubble Animations */
     @keyframes bubbleSlideUp {
-      0% { opacity: 0; transform: translateY(14px) scale(0.95); }
-      70% { opacity: 1; transform: translateY(-2px) scale(1.005); }
+      0% { opacity: 0; transform: translateY(12px) scale(0.96); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
     .chat-bubble {
-      animation: bubbleSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: bubbleSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* Soft Modern Mint & Botanical Chat Wallpaper */
-    .chat-bg-pattern {
-      background-color: #f3f7f5;
+    /* WhatsApp-inspired Warm Mint Doodle Wallpaper */
+    .wa-chat-wallpaper {
+      background-color: #efeae2;
       background-image:
-        radial-gradient(at 12% 12%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
-        radial-gradient(at 88% 85%, rgba(20, 184, 166, 0.07) 0px, transparent 50%),
-        radial-gradient(#cbd5e1 0.65px, transparent 0.65px);
-      background-size: 100% 100%, 100% 100%, 18px 18px;
+        radial-gradient(rgba(7, 94, 84, 0.06) 1.2px, transparent 1.2px),
+        radial-gradient(rgba(18, 140, 126, 0.05) 1.2px, #efeae2 1.2px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
       scroll-behavior: smooth;
       -webkit-overflow-scrolling: touch;
     }
+
+    /* WhatsApp Bubble Tails */
+    .wa-bubble-user {
+      background-color: #d9fdd3;
+      color: #111b21;
+      border-radius: 16px 4px 16px 16px;
+      box-shadow: 0 1px 1.5px rgba(11, 20, 26, 0.12);
+    }
+    .wa-bubble-bot {
+      background-color: #ffffff;
+      color: #111b21;
+      border-radius: 4px 16px 16px 16px;
+      box-shadow: 0 1px 1.5px rgba(11, 20, 26, 0.10);
+    }
+
+    /* Voice Wave Animation */
+    @keyframes soundWave {
+      0%, 100% { height: 6px; }
+      50% { height: 18px; }
+    }
+    .wave-bar {
+      width: 3px;
+      background-color: #ef4444;
+      border-radius: 999px;
+      animation: soundWave 0.75s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.2s; }
 
     /* Hide scrollbar for quick chips */
     .no-scrollbar::-webkit-scrollbar {
@@ -101,12 +130,11 @@
       box-shadow: 0 14px 30px -10px rgba(15, 23, 42, 0.08);
     }
 
-    /* Fluid Fullscreen Mobile Chat Container (Adapts dynamically to virtual keyboard) */
+    /* Fluid Fullscreen Mobile Chat Container */
     .mobile-app-shell {
       height: calc(var(--app-height) - 44px);
       width: 100%;
     }
-    /* When opened from Home Screen (PWA Standalone), hide top browser switcher bar on mobile for native app feel */
     @media all and (display-mode: standalone) {
       .standalone-hide-on-mobile {
         display: none !important;
@@ -178,23 +206,22 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 1: MODE HP (FLUID EDGE-TO-EDGE CHAT PENCATATAN TRANSAKSI)        -->
+  <!-- VIEW 1: MODE HP (WHATSAPP-STYLE CHAT DENGAN KAMERA & MIKROFON)        -->
   <!-- ===================================================================== -->
   <div id="mobileChatView" class="hidden flex-1 flex justify-center items-center p-0 sm:p-4">
-    <!-- Edge-to-edge on mobile, floating card on desktop preview -->
-    <div class="w-full sm:max-w-md bg-white flex flex-col mobile-app-shell sm:rounded-[30px] sm:shadow-[0_24px_60px_-15px_rgba(15,23,42,0.22)] sm:border border-slate-200/90 relative overflow-hidden">
+    <div class="w-full sm:max-w-md bg-[#efeae2] flex flex-col mobile-app-shell sm:rounded-[30px] sm:shadow-[0_24px_60px_-15px_rgba(15,23,42,0.22)] sm:border border-slate-200/90 relative overflow-hidden">
       
-      <!-- Mobile Chat Header (Tap header to toggle mini balance drawer) -->
-      <header class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-700 text-white px-3.5 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] flex items-center justify-between shadow-sm shrink-0 z-10">
+      <!-- WhatsApp-style Top Header -->
+      <header class="bg-[#075e54] text-white px-3.5 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] flex items-center justify-between shadow-sm shrink-0 z-10">
         <div onclick="toggleMobileStatsDrawer()" class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer select-none">
-          <div class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-100 to-teal-200 text-emerald-900 flex items-center justify-center font-extrabold text-sm shadow-inner relative ring-2 ring-white/25 shrink-0">
+          <div class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-200 to-teal-300 text-[#075e54] flex items-center justify-center font-extrabold text-sm shadow-inner relative ring-2 ring-white/25 shrink-0">
             Edd
-            <span class="w-2.5 h-2.5 bg-lime-400 border-2 border-emerald-800 rounded-full absolute bottom-0 right-0"></span>
+            <span class="w-2.5 h-2.5 bg-[#25d366] border-2 border-[#075e54] rounded-full absolute bottom-0 right-0"></span>
           </div>
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5">
-              <h1 class="font-extrabold text-[14px] leading-tight truncate tracking-tight">Asisten FinPlan</h1>
-              <span class="text-[9px] bg-white/15 border border-white/20 px-1.5 py-0.5 rounded-full font-bold shrink-0">AI Chat</span>
+              <h1 class="font-extrabold text-[14.5px] leading-tight truncate tracking-tight">Asisten FinPlan</h1>
+              <span class="text-[9px] bg-[#25d366]/25 text-emerald-100 border border-[#25d366]/40 px-1.5 py-0.5 rounded-full font-bold shrink-0">Online</span>
             </div>
             <div class="flex items-center gap-1 text-[11px] text-emerald-100/95 truncate mt-0.5">
               <span id="mobileHeaderSaldo" class="truncate">Sisa: Rp 0</span>
@@ -202,18 +229,22 @@
             </div>
           </div>
         </div>
-        <div class="flex items-center gap-1 shrink-0 ml-2">
-          <button onclick="openModal('shortcutModal')" title="Panduan Widget & Layar Utama HP" class="w-8 h-8 flex items-center justify-center hover:bg-white/15 active:scale-90 rounded-full transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        <div class="flex items-center gap-0.5 shrink-0 ml-1">
+          <!-- Direct Camera Button in Header -->
+          <button type="button" onclick="openCameraSheet()" title="Foto Struk Belanja" class="w-8 h-8 flex items-center justify-center hover:bg-white/15 active:scale-90 rounded-full transition">
+            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
           </button>
-          <button onclick="setViewMode('desktop')" title="Lihat Statistik & History Web" class="w-8 h-8 flex items-center justify-center hover:bg-white/15 active:scale-90 rounded-full transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+          <button type="button" onclick="openModal('shortcutModal')" title="Panduan Widget & Layar Utama HP" class="w-8 h-8 flex items-center justify-center hover:bg-white/15 active:scale-90 rounded-full transition">
+            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <button type="button" onclick="setViewMode('desktop')" title="Lihat Statistik & History Web" class="w-8 h-8 flex items-center justify-center hover:bg-white/15 active:scale-90 rounded-full transition">
+            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
           </button>
         </div>
       </header>
 
-      <!-- Collapsible Mini Ringkasan Cards (Auto-hides smoothly when typing so chat stays spacious) -->
-      <div id="mobileStatsDrawer" class="stats-drawer bg-gradient-to-b from-teal-800 to-emerald-900 text-white px-3 py-2 grid grid-cols-3 gap-1.5 text-center shrink-0 border-t border-white/10">
+      <!-- Collapsible Mini Ringkasan Cards -->
+      <div id="mobileStatsDrawer" class="stats-drawer bg-[#064e46] text-white px-3 py-2 grid grid-cols-3 gap-1.5 text-center shrink-0 border-t border-white/10">
         <div class="bg-white/10 backdrop-blur-xs border border-white/10 rounded-xl py-1 px-1.5">
           <span class="text-emerald-200/90 block text-[9px] uppercase tracking-wider font-semibold">Masuk</span>
           <span class="font-extrabold text-emerald-300 text-xs tracking-tight block truncate" id="chatStatMasuk">Rp 0</span>
@@ -228,61 +259,159 @@
         </div>
       </div>
 
-      <!-- Chat Messages Stream -->
-      <main id="chatContainer" class="flex-1 overflow-y-auto px-3.5 py-3 space-y-3 chat-bg-pattern">
+      <!-- WhatsApp Chat Messages Stream -->
+      <main id="chatContainer" class="flex-1 overflow-y-auto px-3 py-3 space-y-2.5 wa-chat-wallpaper">
         <!-- Messages rendered by JS -->
       </main>
 
-      <!-- Quick Example Suggestions Chips (Touch-friendly pill bar) -->
-      <div class="bg-white/95 backdrop-blur-xs px-3 pt-2 pb-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 border-t border-slate-200/70">
-        <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider shrink-0">Cepat:</span>
-        <button type="button" onclick="fillAndSendChat('Nasi padang 28rb')" class="shrink-0 text-xs bg-slate-50 hover:bg-emerald-50 active:scale-95 text-slate-700 hover:text-emerald-800 border border-slate-200/90 px-3 py-1 rounded-full font-medium transition">
+      <!-- Quick Example Suggestions Chips -->
+      <div class="bg-[#f0f2f5] px-3 pt-1.5 pb-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+        <button type="button" onclick="fillAndSendChat('Nasi padang 28rb')" class="shrink-0 text-xs bg-white hover:bg-emerald-50 active:scale-95 text-slate-700 border border-slate-200/90 px-3 py-1 rounded-full font-medium shadow-2xs transition">
           🍛 Nasi padang 28rb
         </button>
-        <button type="button" onclick="fillAndSendChat('Kopi susu 22.000')" class="shrink-0 text-xs bg-slate-50 hover:bg-emerald-50 active:scale-95 text-slate-700 hover:text-emerald-800 border border-slate-200/90 px-3 py-1 rounded-full font-medium transition">
+        <button type="button" onclick="fillAndSendChat('Kopi susu 22.000')" class="shrink-0 text-xs bg-white hover:bg-emerald-50 active:scale-95 text-slate-700 border border-slate-200/90 px-3 py-1 rounded-full font-medium shadow-2xs transition">
           ☕ Kopi 22rb
         </button>
-        <button type="button" onclick="fillAndSendChat('Bensin pertamax 50rb')" class="shrink-0 text-xs bg-slate-50 hover:bg-emerald-50 active:scale-95 text-slate-700 hover:text-emerald-800 border border-slate-200/90 px-3 py-1 rounded-full font-medium transition">
+        <button type="button" onclick="fillAndSendChat('Bensin pertamax 50rb')" class="shrink-0 text-xs bg-white hover:bg-emerald-50 active:scale-95 text-slate-700 border border-slate-200/90 px-3 py-1 rounded-full font-medium shadow-2xs transition">
           ⛽ Bensin 50rb
         </button>
-        <button type="button" onclick="fillAndSendChat('Gaji masuk 7,5 juta')" class="shrink-0 text-xs bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full font-bold transition">
+        <button type="button" onclick="fillAndSendChat('Gaji masuk 7,5 juta')" class="shrink-0 text-xs bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full font-bold shadow-2xs transition">
           💰 + Gaji 7,5jt
         </button>
-        <button type="button" onclick="fillAndSendChat('Cek saldo')" class="shrink-0 text-xs bg-slate-800 hover:bg-slate-900 active:scale-95 text-white px-3 py-1 rounded-full font-semibold transition">
+        <button type="button" onclick="fillAndSendChat('Cek saldo')" class="shrink-0 text-xs bg-slate-800 hover:bg-slate-900 active:scale-95 text-white px-3 py-1 rounded-full font-semibold shadow-2xs transition">
           📊 Saldo
         </button>
       </div>
 
-      <!-- Bottom Chat Input Bar (Auto-expanding textarea + tactile buttons) -->
-      <form id="chatForm" onsubmit="handleChatSubmit(event)" class="bg-white px-2.5 py-2 flex items-end gap-2 shrink-0 border-t border-slate-100 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-        <!-- Attachment / Receipt Photo Button -->
-        <label title="Kirim Foto Struk" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-emerald-50 active:scale-90 text-slate-600 hover:text-emerald-600 flex items-center justify-center cursor-pointer shrink-0 transition">
-          <input type="file" accept="image/*" class="hidden" onchange="handleReceiptUploadChat(event)" />
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-        </label>
+      <!-- Hidden File Inputs for Native Mobile Camera & Gallery -->
+      <input type="file" id="nativeCameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleReceiptImageSelected(event)" />
+      <input type="file" id="nativeGalleryInput" accept="image/*" class="hidden" onchange="handleReceiptImageSelected(event)" />
 
-        <!-- Fluid Auto-Growing Text Input -->
-        <div class="flex-1 bg-slate-100 rounded-3xl border border-slate-200/80 px-3.5 py-1.5 flex items-end focus-within:bg-white focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/15 transition min-h-[40px]">
-          <textarea
-            id="chatInput"
-            rows="1"
-            enterkeyhint="send"
-            autocomplete="off"
-            placeholder="Ketik catatan... (cth: Bakso 20rb)"
-            oninput="autoResizeInput(this)"
-            onkeydown="handleInputKeydown(event)"
-            class="w-full text-[15px] sm:text-sm bg-transparent outline-none text-slate-800 placeholder:text-slate-400 resize-none max-h-24 py-0.5 leading-snug"
-          ></textarea>
-          <button type="button" id="voiceBtn" onclick="toggleVoiceInput()" title="Dikte Suara" class="text-slate-400 hover:text-emerald-600 active:scale-90 ml-1.5 mb-0.5 transition shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-          </button>
+      <!-- WhatsApp-Style Bottom Composer Bar -->
+      <form id="chatForm" onsubmit="handleChatSubmit(event)" class="bg-[#f0f2f5] px-2 py-2 flex items-end gap-1.5 shrink-0 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+        
+        <!-- White Pill Box (Attachment + Textarea + Camera inside pill just like WhatsApp!) -->
+        <div id="composerPill" class="flex-1 bg-white rounded-[24px] shadow-xs px-2.5 py-1.5 flex items-end gap-1.5 min-h-[44px] border border-slate-200/60">
+          
+          <!-- Normal Typing Mode Inside Pill -->
+          <div id="typingPillContent" class="flex-1 flex items-end gap-1.5 w-full">
+            <!-- Attachment Clip Button -->
+            <button type="button" onclick="openCameraSheet()" title="Lampirkan Foto / Struk" class="w-8 h-8 rounded-full text-slate-500 hover:text-[#075e54] hover:bg-slate-100 active:scale-90 flex items-center justify-center shrink-0 transition">
+              <svg class="w-5 h-5 -rotate-45" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+            </button>
+
+            <!-- Auto-Growing Textarea -->
+            <textarea
+              id="chatInput"
+              rows="1"
+              enterkeyhint="send"
+              autocomplete="off"
+              placeholder="Ketik pesan..."
+              oninput="handleChatInputChange(this)"
+              onkeydown="handleInputKeydown(event)"
+              class="flex-1 text-[15px] bg-transparent outline-none text-slate-800 placeholder:text-slate-400 resize-none max-h-24 py-1 leading-snug"
+            ></textarea>
+
+            <!-- Camera Icon inside right side of pill (Just like WhatsApp!) -->
+            <button type="button" onclick="triggerDirectCamera()" title="Ambil Foto Struk dengan Kamera" class="w-8 h-8 rounded-full text-slate-500 hover:text-[#075e54] hover:bg-slate-100 active:scale-90 flex items-center justify-center shrink-0 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </button>
+          </div>
+
+          <!-- Active Voice Recording Indicator Inside Pill (Hidden unless recording) -->
+          <div id="recordingPillContent" class="hidden flex-1 flex items-center justify-between px-2 py-1 w-full">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+              <span id="recordingTimer" class="text-xs font-extrabold text-rose-600 font-mono">00:00</span>
+              <div class="flex items-center gap-0.5 h-5 ml-1">
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+              </div>
+            </div>
+            <button type="button" onclick="cancelVoiceRecording()" class="text-xs font-bold text-slate-500 hover:text-rose-600 px-2 py-0.5 rounded-lg">
+              Batal
+            </button>
+          </div>
+
         </div>
 
-        <!-- Send Button -->
-        <button type="submit" class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 active:scale-90 text-white flex items-center justify-center shadow-md shadow-emerald-600/25 shrink-0 transition">
-          <svg class="w-5 h-5 translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        <!-- Right Circular Action Button: Shows MICROPHONE when empty, switches to SEND arrow when typing (Just like WhatsApp!) -->
+        <button
+          type="button"
+          id="waActionBtn"
+          onclick="handleWaActionBtnClick()"
+          title="Rekam Suara / Kirim Pesan"
+          class="w-11 h-11 rounded-full bg-[#00a884] hover:bg-[#008f6f] active:scale-90 text-white flex items-center justify-center shadow-md shrink-0 transition-all duration-150"
+        >
+          <!-- Mic Icon (Default when input is empty) -->
+          <svg id="iconMic" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="23"/>
+            <line x1="8" y1="23" x2="16" y2="23"/>
+          </svg>
+          <!-- Send Icon (Shown when user types text or finishes recording) -->
+          <svg id="iconSend" class="w-5 h-5 translate-x-0.5 hidden" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <line x1="22" y1="2" x2="11" y2="13"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
         </button>
+
       </form>
+
+      <!-- Bottom Sheet: Camera / Gallery Choice & Receipt Preview Caption -->
+      <div id="cameraBottomSheet" class="hidden absolute inset-0 bg-slate-950/60 backdrop-blur-xs z-30 flex flex-col justify-end">
+        <div class="bg-white rounded-t-3xl p-5 space-y-4 shadow-2xl animate-[bubbleSlideUp_0.2s_ease-out]">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-base text-slate-900">Kirim Foto Struk / Nota</h3>
+            <button type="button" onclick="closeCameraSheet()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">&times;</button>
+          </div>
+
+          <!-- Step 1: Choose Camera or Gallery -->
+          <div id="cameraSourceStep" class="grid grid-cols-2 gap-3">
+            <button type="button" onclick="triggerDirectCamera()" class="p-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 flex flex-col items-center gap-2 text-emerald-900 transition active:scale-95">
+              <div class="w-11 h-11 rounded-full bg-[#00a884] text-white flex items-center justify-center shadow-sm">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              </div>
+              <span class="font-bold text-xs">Buka Kamera</span>
+            </button>
+            <button type="button" onclick="triggerDirectGallery()" class="p-4 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200 flex flex-col items-center gap-2 text-sky-900 transition active:scale-95">
+              <div class="w-11 h-11 rounded-full bg-sky-600 text-white flex items-center justify-center shadow-sm">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </div>
+              <span class="font-bold text-xs">Pilih dari Galeri</span>
+            </button>
+          </div>
+
+          <!-- Step 2: Preview Captured Photo + WhatsApp Caption Box -->
+          <div id="cameraCaptionStep" class="hidden space-y-3">
+            <div class="relative rounded-2xl overflow-hidden bg-slate-900 max-h-48 flex items-center justify-center border border-slate-200">
+              <img id="receiptPreviewImg" src="" alt="Preview Struk" class="max-h-48 w-auto object-contain" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Keterangan & Nominal Struk (seperti caption WA):</label>
+              <input
+                type="text"
+                id="receiptCaptionInput"
+                placeholder="Contoh: Belanja Indomaret 45rb"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-[#00a884]"
+              />
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="resetCameraSheet()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Ulangi</button>
+              <button type="button" onclick="sendPhotoWithCaption()" class="flex-1 py-2.5 rounded-xl bg-[#00a884] hover:bg-[#008f6f] text-white font-bold text-xs shadow-md flex items-center justify-center gap-1.5">
+                <span>Kirim & Catat Otomatis</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
     </div>
   </div>
 
@@ -306,7 +435,7 @@
           </div>
           <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Laporan Keuangan & Arus Kas</h1>
           <p class="text-sm text-emerald-100/80 mt-1 max-w-2xl">
-            Seluruh catatan transaksi yang dikirim dari Widget / Chat Layar Utama HP otomatis tersusun rapi di sini.
+            Seluruh catatan transaksi dari teks, suara, maupun foto struk di Chat HP tersusun otomatis di sini.
           </p>
         </div>
 
@@ -431,7 +560,7 @@
         </div>
 
         <div class="mt-5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 text-xs text-slate-600 leading-relaxed">
-          <strong class="text-slate-900">💡 Alur Praktis:</strong> Catat pengeluaran harian lewat widget/chat di layar utama HP, lalu buka Web/PC ini untuk melihat grafik & riwayat lengkap.
+          <strong class="text-slate-900">💡 Alur Praktis:</strong> Catat pengeluaran lewat pesan chat, suara mikrofon, atau foto struk kamera di HP, lalu cek laporan lengkapnya di sini.
         </div>
       </div>
     </div>
@@ -441,7 +570,7 @@
       <div class="p-6 sm:p-7 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 class="text-lg font-extrabold text-slate-900 tracking-tight">Riwayat Lengkap Transaksi (History)</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Semua riwayat transaksi yang dikirim lewat widget & chat HP tercatat rapi di sini</p>
+          <p class="text-xs text-slate-500 mt-0.5">Semua riwayat transaksi yang dikirim lewat chat, suara, dan kamera tercatat rapi di sini</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -492,34 +621,34 @@
   <div id="shortcutModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4 max-h-[90dvh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="font-extrabold text-lg text-slate-900">Catat Langsung dari Layar Utama HP</h3>
+        <h3 class="font-extrabold text-lg text-slate-900">Pasang di Layar Utama & Widget HP</h3>
         <button onclick="closeModal('shortcutModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center font-bold">&times;</button>
       </div>
       
       <div class="space-y-3 text-xs">
         <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200/80">
-          <div class="font-extrabold text-emerald-900 mb-1">1. Widget Kotak Ketik di Wallpaper HP (Tanpa Masuk Web)</div>
-          <p class="text-emerald-800 leading-relaxed mb-2">
-            Gunakan aplikasi <strong>HTTP Shortcuts</strong> (Android) atau <strong>Pintasan / Shortcuts</strong> (iPhone) untuk memunculkan kotak ketik di layar utama HP. Atur agar mengirim ke tautan:
+          <div class="font-extrabold text-emerald-900 mb-1">1. Ikon Aplikasi Chat WA di Layar Utama HP</div>
+          <p class="text-emerald-800 leading-relaxed">
+            <strong>Android Chrome:</strong> Ketuk titik tiga (<strong>⋮</strong>) → <strong>Tambahkan ke Layar utama</strong>.<br>
+            <strong>iPhone Safari:</strong> Ketuk ikon <strong>Bagikan</strong> → <strong>Tambah ke Layar Utama</strong>.<br>
+            Saat dibuka dari ikon tersebut, bilah browser hilang total dan langsung siap dipakai chat, foto kamera, & rekam suara!
           </p>
-          <div class="flex items-center gap-1.5 bg-white p-2 rounded-xl border border-emerald-200">
-            <code id="widgetUrlPreview" class="text-[11px] text-emerald-950 font-mono truncate flex-1"></code>
-            <button onclick="copyWidgetUrl()" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold text-[10px] shrink-0 active:scale-95">Salin</button>
-          </div>
-          <p class="text-[11px] text-emerald-700 mt-1.5" id="copyStatusMsg">Ganti tulisan <strong>PESAN</strong> dengan variabel input teks dari widget HP Anda.</p>
         </div>
 
         <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-100">
-          <div class="font-bold text-sky-900 mb-1">2. Ikon Aplikasi Layar Penuh (PWA Tanpa Bilah Browser)</div>
-          <p class="text-sky-800 leading-relaxed">
-            <strong>Android Chrome:</strong> Ketuk titik tiga (<strong>⋮</strong>) → <strong>Tambahkan ke Layar utama</strong>.<br>
-            <strong>iPhone Safari:</strong> Ketuk ikon <strong>Bagikan</strong> → <strong>Tambah ke Layar Utama</strong>.<br>
-            Saat dibuka dari ikon tersebut, bilah browser atas otomatis hilang total seperti aplikasi chat asli!
+          <div class="font-bold text-sky-900 mb-1">2. Tautan Widget HTTP Shortcuts / Pintasan iOS</div>
+          <p class="text-sky-800 leading-relaxed mb-2">
+            Untuk kotak ketik cepat di wallpaper HP, arahkan Browser Shortcut ke tautan ini:
           </p>
+          <div class="flex items-center gap-1.5 bg-white p-2 rounded-xl border border-sky-200">
+            <code id="widgetUrlPreview" class="text-[11px] text-sky-950 font-mono truncate flex-1"></code>
+            <button onclick="copyWidgetUrl()" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-bold text-[10px] shrink-0 active:scale-95">Salin</button>
+          </div>
+          <p class="text-[11px] text-sky-700 mt-1.5" id="copyStatusMsg">Ganti <strong>{pesan}</strong> dengan variabel input teks widget Anda.</p>
         </div>
       </div>
 
-      <button onclick="closeModal('shortcutModal')" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition">
+      <button onclick="closeModal('shortcutModal')" class="w-full py-3 rounded-2xl bg-[#00a884] hover:bg-[#008f6f] text-white font-bold text-sm shadow-md transition">
         Mengerti
       </button>
     </div>
@@ -555,14 +684,14 @@
 
   <script>
     // =========================================================================
-    // DYNAMIC PWA MANIFEST & APP ICON GENERATOR (NO EXTERNAL FILES NEEDED)
+    // DYNAMIC PWA MANIFEST & APP ICON GENERATOR
     // =========================================================================
     (function setupDynamicPWA() {
       const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
         <defs>
           <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#10b981"/>
-            <stop offset="100%" stop-color="#0f766e"/>
+            <stop offset="0%" stop-color="#00a884"/>
+            <stop offset="100%" stop-color="#075e54"/>
           </linearGradient>
         </defs>
         <rect width="512" height="512" rx="115" fill="url(#g)"/>
@@ -578,11 +707,11 @@
       const manifestObj = {
         name: 'FinPlan Chat Pencatatan',
         short_name: 'FinPlan',
-        description: 'Pencatatan keuangan cepat via chat layar utama & statistik lengkap',
+        description: 'Pencatatan keuangan cepat via chat, kamera struk & suara',
         start_url: window.location.href.split('?')[0],
         display: 'standalone',
-        background_color: '#065f46',
-        theme_color: '#065f46',
+        background_color: '#075e54',
+        theme_color: '#075e54',
         icons: [
           { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
           { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
@@ -606,13 +735,21 @@
       {
         id: 'welcome-1',
         sender: 'bot',
-        text: 'Halo! 👋 Saya asisten catat keuanganmu.\n\nCukup ketik transaksi seperti chatting biasa, misalnya:\n• "Nasi padang 25rb"\n• "Bensin 50 ribu"\n• "Gaji masuk 8,5 juta"\n\nKetik "hapus" untuk membatalkan catatan terakhir, atau "cek saldo" untuk ringkasan.',
+        text: 'Halo! 👋 Saya asisten catat keuanganmu.\n\nCukup kirim pesan seperti chat WhatsApp biasa:\n• Ketik: "Nasi padang 25rb" atau "Gaji 8,5 juta"\n• Tekan 🎙️ Mikrofon untuk mendikte lewat suara\n• Tekan 📷 Kamera untuk memotret struk belanja',
         time: formatTime(new Date())
       }
     ];
 
     let currentMode = window.innerWidth < 768 ? 'mobile' : 'desktop';
     let isStatsDrawerOpen = true;
+    let pendingReceiptDataUrl = null;
+
+    // Voice Recording State
+    let isRecording = false;
+    let activeRecognition = null;
+    let recordingInterval = null;
+    let recordingSeconds = 0;
+    let liveTranscriptBuffer = '';
 
     const CATEGORY_STYLES = {
       'Makan & Minum': { bg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-200/70', bar: 'from-amber-400 to-orange-500', icon: '🍽️' },
@@ -674,9 +811,41 @@
       }
     }
 
-    function autoResizeInput(el) {
+    // =========================================================================
+    // WHATSAPP COMPOSER INPUT & MIC / SEND BUTTON TOGGLE
+    // =========================================================================
+    function handleChatInputChange(el) {
       el.style.height = 'auto';
       el.style.height = Math.min(el.scrollHeight, 96) + 'px';
+      updateWaActionButtonState();
+    }
+
+    function updateWaActionButtonState() {
+      const input = document.getElementById('chatInput');
+      const hasText = input.value.trim().length > 0;
+      const iconMic = document.getElementById('iconMic');
+      const iconSend = document.getElementById('iconSend');
+      const actionBtn = document.getElementById('waActionBtn');
+
+      if (hasText || isRecording) {
+        iconMic.classList.add('hidden');
+        iconSend.classList.remove('hidden');
+        actionBtn.classList.add('bg-[#00a884]');
+      } else {
+        iconMic.classList.remove('hidden');
+        iconSend.classList.add('hidden');
+      }
+    }
+
+    function handleWaActionBtnClick() {
+      const input = document.getElementById('chatInput');
+      if (isRecording) {
+        stopAndSendVoiceRecording();
+      } else if (input.value.trim().length > 0) {
+        handleChatSubmit(new Event('submit'));
+      } else {
+        startVoiceRecording();
+      }
     }
 
     function handleInputKeydown(e) {
@@ -687,7 +856,219 @@
     }
 
     // =========================================================================
-    // FORMATTERS
+    // CAMERA & RECEIPT PHOTO HANDLERS (WHATSAPP-STYLE)
+    // =========================================================================
+    function openCameraSheet() {
+      resetCameraSheet();
+      document.getElementById('cameraBottomSheet').classList.remove('hidden');
+    }
+
+    function closeCameraSheet() {
+      document.getElementById('cameraBottomSheet').classList.add('hidden');
+      resetCameraSheet();
+    }
+
+    function resetCameraSheet() {
+      pendingReceiptDataUrl = null;
+      document.getElementById('cameraSourceStep').classList.remove('hidden');
+      document.getElementById('cameraCaptionStep').classList.add('hidden');
+      document.getElementById('receiptCaptionInput').value = '';
+    }
+
+    function triggerDirectCamera() {
+      document.getElementById('nativeCameraInput').click();
+    }
+
+    function triggerDirectGallery() {
+      document.getElementById('nativeGalleryInput').click();
+    }
+
+    function handleReceiptImageSelected(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        // Compress thumbnail lightly so localStorage stays fast and light
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 480;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          pendingReceiptDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+
+          document.getElementById('receiptPreviewImg').src = pendingReceiptDataUrl;
+          document.getElementById('cameraBottomSheet').classList.remove('hidden');
+          document.getElementById('cameraSourceStep').classList.add('hidden');
+          document.getElementById('cameraCaptionStep').classList.remove('hidden');
+          setTimeout(() => document.getElementById('receiptCaptionInput').focus(), 100);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function sendPhotoWithCaption() {
+      const caption = document.getElementById('receiptCaptionInput').value.trim();
+      const imgData = pendingReceiptDataUrl;
+      closeCameraSheet();
+
+      if (!imgData) return;
+
+      const nowStr = formatTime(new Date());
+      const displayText = caption || '📷 Foto Struk Belanja';
+
+      chatMessages.push({
+        id: 'msg-u-' + Date.now(),
+        sender: 'user',
+        text: displayText,
+        image: imgData,
+        time: nowStr
+      });
+
+      if (caption) {
+        const parsed = parseChatTransaction(caption);
+        if (!parsed.error && !parsed.command) {
+          transactions.unshift(parsed);
+          const stats = calculateTotals();
+          chatMessages.push({
+            id: 'msg-b-' + Date.now(),
+            sender: 'bot',
+            txCard: parsed,
+            balanceAfter: stats.balance,
+            time: nowStr
+          });
+        } else {
+          chatMessages.push({
+            id: 'msg-b-' + Date.now(),
+            sender: 'bot',
+            text: '🧾 Foto struk tersimpan! Tambahkan nominal angka jika ingin masuk ke hitungan saldo (contoh: "Indomaret 45rb").',
+            time: nowStr
+          });
+        }
+      } else {
+        chatMessages.push({
+          id: 'msg-b-' + Date.now(),
+          sender: 'bot',
+          text: '🧾 Foto struk diterima! Ketik total belanjanya di chat untuk mencatat ke saldo (contoh: "Belanja 65rb").',
+          time: nowStr
+        });
+      }
+
+      saveState();
+      renderChat();
+      renderDashboard();
+      updateMiniChatStats();
+    }
+
+    // =========================================================================
+    // VOICE MICROPHONE RECORDING (WHATSAPP-STYLE)
+    // =========================================================================
+    function startVoiceRecording() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        chatMessages.push({
+          id: 'msg-b-' + Date.now(),
+          sender: 'bot',
+          text: '⚠️ Browser HP ini belum mendukung mikrofon suara langsung. Silakan gunakan Google Chrome di HP Android atau ketik pesan.',
+          time: formatTime(new Date())
+        });
+        saveState();
+        renderChat();
+        return;
+      }
+
+      isRecording = true;
+      liveTranscriptBuffer = '';
+      recordingSeconds = 0;
+
+      document.getElementById('typingPillContent').classList.add('hidden');
+      document.getElementById('recordingPillContent').classList.remove('hidden');
+      document.getElementById('recordingTimer').textContent = '00:00';
+      updateWaActionButtonState();
+
+      recordingInterval = setInterval(() => {
+        recordingSeconds++;
+        const mins = String(Math.floor(recordingSeconds / 60)).padStart(2, '0');
+        const secs = String(recordingSeconds % 60).padStart(2, '0');
+        document.getElementById('recordingTimer').textContent = `${mins}:${secs}`;
+      }, 1000);
+
+      activeRecognition = new SpeechRecognition();
+      activeRecognition.lang = 'id-ID';
+      activeRecognition.continuous = true;
+      activeRecognition.interimResults = true;
+
+      activeRecognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        if (transcript.trim()) {
+          liveTranscriptBuffer = transcript.trim();
+        }
+      };
+
+      activeRecognition.onerror = () => {
+        cleanupVoiceUI();
+      };
+
+      activeRecognition.onend = () => {
+        if (isRecording) {
+          stopAndSendVoiceRecording();
+        }
+      };
+
+      try {
+        activeRecognition.start();
+      } catch (err) {
+        cleanupVoiceUI();
+      }
+    }
+
+    function stopAndSendVoiceRecording() {
+      const capturedText = liveTranscriptBuffer;
+      if (activeRecognition) {
+        try { activeRecognition.stop(); } catch (e) {}
+      }
+      cleanupVoiceUI();
+
+      if (capturedText) {
+        processIncomingText(capturedText, '🎙️ Suara');
+      } else {
+        chatMessages.push({
+          id: 'msg-b-' + Date.now(),
+          sender: 'bot',
+          text: '🎙️ Suara tidak terdengar jelas. Ketuk ikon mikrofon lalu ucapkan transaksi seperti "Makan siang dua puluh lima ribu".',
+          time: formatTime(new Date())
+        });
+        saveState();
+        renderChat();
+      }
+    }
+
+    function cancelVoiceRecording() {
+      if (activeRecognition) {
+        try { activeRecognition.abort(); } catch (e) {}
+      }
+      cleanupVoiceUI();
+    }
+
+    function cleanupVoiceUI() {
+      isRecording = false;
+      clearInterval(recordingInterval);
+      document.getElementById('recordingPillContent').classList.add('hidden');
+      document.getElementById('typingPillContent').classList.remove('hidden');
+      updateWaActionButtonState();
+    }
+
+    // =========================================================================
+    // FORMATTERS & STORAGE
     // =========================================================================
     function formatRupiah(num) {
       return 'Rp ' + Math.round(num).toLocaleString('id-ID');
@@ -704,12 +1085,16 @@
     }
 
     function saveState() {
+      // Keep last 40 chat messages so image thumbnails never exceed storage quota
+      if (chatMessages.length > 40) {
+        chatMessages = chatMessages.slice(-40);
+      }
       localStorage.setItem(STORAGE_KEY_TX, JSON.stringify(transactions));
       localStorage.setItem(STORAGE_KEY_CHAT, JSON.stringify(chatMessages));
     }
 
     // =========================================================================
-    // VIEW MODE CONTROLLER (HP = CHAT ONLY, WEB/PC = HISTORY & STATS ONLY)
+    // VIEW MODE CONTROLLER
     // =========================================================================
     function setViewMode(mode) {
       currentMode = mode;
@@ -837,7 +1222,7 @@
       chatMessages.push({
         id: 'msg-u-' + Date.now(),
         sender: 'user',
-        text: sourceTag ? `[${sourceTag}] ${cleanText}` : cleanText,
+        text: sourceTag ? `${sourceTag}: ${cleanText}` : cleanText,
         time: nowStr
       });
 
@@ -898,7 +1283,6 @@
       const widgetEntry = params.get('catat') || params.get('text') || params.get('q');
       if (widgetEntry && widgetEntry.trim() !== '') {
         processIncomingText(widgetEntry, 'Widget HP');
-        // Clean URL so refreshing page won't duplicate the entry
         const cleanUrl = window.location.origin + window.location.pathname;
         window.history.replaceState({}, document.title, cleanUrl);
       }
@@ -910,6 +1294,7 @@
     function fillAndSendChat(sampleText) {
       const input = document.getElementById('chatInput');
       input.value = sampleText;
+      updateWaActionButtonState();
       handleChatSubmit(new Event('submit'));
     }
 
@@ -921,6 +1306,7 @@
 
       input.value = '';
       input.style.height = 'auto';
+      updateWaActionButtonState();
       processIncomingText(rawText);
     }
 
@@ -942,67 +1328,6 @@
       }
     }
 
-    function handleReceiptUploadChat(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const nowStr = formatTime(new Date());
-
-      chatMessages.push({
-        id: 'msg-u-' + Date.now(),
-        sender: 'user',
-        text: `📷 Mengirim foto struk: ${file.name}`,
-        time: nowStr
-      });
-
-      chatMessages.push({
-        id: 'msg-b-' + Date.now(),
-        sender: 'bot',
-        text: `🧾 Foto struk diterima! Ketik total & nama toko di chat untuk langsung mencatat (contoh: "Indomaret 47.500").`,
-        time: nowStr
-      });
-
-      saveState();
-      renderChat();
-      event.target.value = '';
-    }
-
-    function toggleVoiceInput() {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        chatMessages.push({
-          id: 'msg-b-' + Date.now(),
-          sender: 'bot',
-          text: '⚠️ Browser ini belum mendukung input suara langsung. Silakan ketik pesan transaksi di kolom chat.',
-          time: formatTime(new Date())
-        });
-        saveState();
-        renderChat();
-        return;
-      }
-
-      const recognition = new SpeechRecognition();
-      recognition.lang = 'id-ID';
-      const voiceBtn = document.getElementById('voiceBtn');
-      voiceBtn.classList.add('text-rose-600', 'animate-pulse');
-
-      recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        document.getElementById('chatInput').value = transcript;
-        voiceBtn.classList.remove('text-rose-600', 'animate-pulse');
-        handleChatSubmit(new Event('submit'));
-      };
-
-      recognition.onerror = () => {
-        voiceBtn.classList.remove('text-rose-600', 'animate-pulse');
-      };
-
-      recognition.onend = () => {
-        voiceBtn.classList.remove('text-rose-600', 'animate-pulse');
-      };
-
-      recognition.start();
-    }
-
     function renderChat() {
       const container = document.getElementById('chatContainer');
       container.innerHTML = '';
@@ -1012,12 +1337,16 @@
         wrapper.className = `flex flex-col chat-bubble ${msg.sender === 'user' ? 'items-end' : 'items-start'}`;
 
         if (msg.sender === 'user') {
+          const imageBlock = msg.image
+            ? `<img src="${msg.image}" alt="Struk" class="rounded-xl mb-1.5 max-h-48 w-full object-cover border border-black/10" />`
+            : '';
           wrapper.innerHTML = `
-            <div class="max-w-[82%] bg-gradient-to-br from-emerald-600 to-teal-700 text-white px-3.5 py-2.5 rounded-2xl rounded-tr-xs shadow-sm">
-              <p class="text-[13.5px] whitespace-pre-line leading-snug font-medium">${escapeHTML(msg.text)}</p>
-              <div class="text-[10px] text-emerald-100/80 text-right mt-1 flex items-center justify-end gap-1">
+            <div class="max-w-[82%] wa-bubble-user px-3 py-2">
+              ${imageBlock}
+              <p class="text-[13.5px] whitespace-pre-line leading-snug font-medium text-[#111b21]">${escapeHTML(msg.text)}</p>
+              <div class="text-[10px] text-[#667781] text-right mt-0.5 flex items-center justify-end gap-1">
                 <span>${msg.time}</span>
-                <span>✓✓</span>
+                <span class="text-[#53bdeb] font-bold">✓✓</span>
               </div>
             </div>
           `;
@@ -1026,7 +1355,7 @@
           const isInc = tx.type === 'income';
           const catStyle = getCategoryStyle(tx.category);
           wrapper.innerHTML = `
-            <div class="max-w-[88%] bg-white text-slate-900 p-3 rounded-2xl rounded-tl-xs shadow-sm border border-slate-200/80 space-y-2">
+            <div class="max-w-[88%] wa-bubble-bot p-3 space-y-2 border border-slate-200/60">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isInc ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
                   ${isInc ? '✓ Pemasukan Tercatat' : '✓ Pengeluaran Tercatat'}
@@ -1043,7 +1372,7 @@
                   ${isInc ? '+' : '-'} ${formatRupiah(tx.amount)}
                 </div>
               </div>
-              <div class="flex items-center justify-between text-[11px] text-slate-500 px-0.5">
+              <div class="flex items-center justify-between text-[11px] text-[#667781] px-0.5">
                 <span>Sisa Saldo: <strong class="text-slate-900">${formatRupiah(msg.balanceAfter)}</strong></span>
                 <span>${msg.time}</span>
               </div>
@@ -1051,9 +1380,9 @@
           `;
         } else {
           wrapper.innerHTML = `
-            <div class="max-w-[86%] bg-white text-slate-800 px-3.5 py-2.5 rounded-2xl rounded-tl-xs shadow-xs border border-slate-200/80">
-              <p class="text-[13.5px] whitespace-pre-line leading-relaxed">${escapeHTML(msg.text)}</p>
-              <div class="text-[10px] text-slate-400 text-right mt-1">${msg.time}</div>
+            <div class="max-w-[86%] wa-bubble-bot px-3.5 py-2.5 border border-slate-200/50">
+              <p class="text-[13.5px] whitespace-pre-line leading-relaxed text-[#111b21]">${escapeHTML(msg.text)}</p>
+              <div class="text-[10px] text-[#667781] text-right mt-1">${msg.time}</div>
             </div>
           `;
         }
@@ -1146,7 +1475,7 @@
       if (sortedCats.length === 0) {
         catContainer.innerHTML = `
           <div class="py-12 text-center text-sm text-slate-400 bg-slate-50/70 rounded-2xl border border-dashed border-slate-200">
-            Belum ada catatan pengeluaran. Kirim pesan transaksi lewat Widget / Chat HP atau klik "Muat Data Contoh".
+            Belum ada catatan pengeluaran. Kirim pesan transaksi lewat Chat, Kamera, atau Suara di HP atau klik "Muat Data Contoh".
           </div>
         `;
         document.getElementById('topCategoryLabel').textContent = '-';
@@ -1226,7 +1555,7 @@
     }
 
     // =========================================================================
-    // DATA UTILITIES (SAMPLE DATA, JSON EXPORT/IMPORT, MODALS)
+    // DATA UTILITIES
     // =========================================================================
     function loadSampleData() {
       const now = Date.now();
@@ -1287,7 +1616,7 @@
       chatMessages = [{
         id: 'welcome-reset',
         sender: 'bot',
-        text: 'Semua data telah dikosongkan. Silakan mulai ketik catatan transaksi baru di sini!',
+        text: 'Semua data telah dikosongkan. Silakan mulai kirim catatan transaksi baru via chat, suara, atau kamera!',
         time: formatTime(new Date())
       }];
       saveState();
@@ -1299,7 +1628,7 @@
     function openModal(id) {
       if (id === 'shortcutModal') {
         const baseUrl = window.location.href.split('?')[0];
-        document.getElementById('widgetUrlPreview').textContent = `${baseUrl}?catat=PESAN`;
+        document.getElementById('widgetUrlPreview').textContent = `${baseUrl}?catat={pesan}`;
       }
       document.getElementById(id).classList.remove('hidden');
     }
