@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>FinPlan - Catat via Chat HP & Statistik Lengkap PC</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,11 +15,12 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      background: radial-gradient(circle at top left, #ecfdf5 0%, #f1f5f9 45%, #e2e8f0 100%);
-      color: #0f172a;
+    html, body {
+      height: 100%;
       margin: 0;
       padding: 0;
+      background: radial-gradient(circle at top left, #ecfdf5 0%, #f1f5f9 45%, #e2e8f0 100%);
+      color: #0f172a;
       overflow-x: hidden;
     }
 
@@ -41,19 +42,19 @@
 
     /* Chat Bubble Animations */
     @keyframes popIn {
-      0% { opacity: 0; transform: translateY(12px) scale(0.96); }
+      0% { opacity: 0; transform: translateY(10px) scale(0.97); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
     .chat-bubble {
-      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* Modern Soft Botanical Chat Wallpaper */
+    /* Soft Modern Mint & Botanical Chat Wallpaper */
     .chat-bg-pattern {
-      background-color: #f3f6f4;
+      background-color: #f4f7f5;
       background-image:
-        radial-gradient(at 15% 15%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
-        radial-gradient(at 85% 80%, rgba(14, 165, 233, 0.07) 0px, transparent 50%),
+        radial-gradient(at 10% 10%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
+        radial-gradient(at 90% 85%, rgba(20, 184, 166, 0.07) 0px, transparent 50%),
         radial-gradient(#cbd5e1 0.65px, transparent 0.65px);
       background-size: 100% 100%, 100% 100%, 18px 18px;
     }
@@ -69,7 +70,7 @@
 
     /* Glass & Card Hover Polish */
     .glass-bar {
-      background: rgba(15, 23, 42, 0.88);
+      background: rgba(15, 23, 42, 0.92);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
     }
@@ -80,42 +81,54 @@
       transform: translateY(-3px);
       box-shadow: 0 14px 30px -10px rgba(15, 23, 42, 0.08);
     }
+
+    /* Mobile Full-Height App Shell using Dynamic Viewport Height (100dvh) */
+    .mobile-app-shell {
+      height: calc(100dvh - 46px);
+    }
+    @media (min-width: 640px) {
+      .mobile-app-shell {
+        height: calc(100dvh - 78px);
+        max-height: 820px;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- TOP MODE SWITCHER BAR (Facilitates testing Mobile Chat vs PC Dashboard) -->
-  <div class="glass-bar text-white px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2 z-50 sticky top-0 border-b border-white/10 shadow-lg">
-    <div class="flex items-center gap-2.5">
-      <div class="w-7 h-7 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-slate-950 font-extrabold text-xs flex items-center justify-center shadow-md shadow-emerald-500/25">
+  <!-- TOP MODE SWITCHER BAR (Compact 1-row bar on mobile so it never eats vertical space) -->
+  <div class="glass-bar text-white px-3 sm:px-4 h-[46px] text-xs flex items-center justify-between gap-2 z-50 sticky top-0 border-b border-white/10 shadow-md shrink-0">
+    <!-- Brand -->
+    <div class="flex items-center gap-2 shrink-0">
+      <div class="w-6 h-6 rounded-lg bg-gradient-to-br from-emerald-400 to-teal-600 text-slate-950 font-extrabold text-[11px] flex items-center justify-center shadow-xs">
         FP
       </div>
-      <div class="flex items-center gap-2">
-        <span class="font-extrabold tracking-tight text-sm">FinPlan <span class="text-emerald-400 font-semibold">Edd</span></span>
-        <span id="deviceBadge" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 text-emerald-200 text-[10px] font-medium border border-white/10">
-          Otomatis Deteksi Layar
-        </span>
-      </div>
+      <span class="font-extrabold tracking-tight text-xs sm:text-sm">FinPlan <span class="text-emerald-400 font-semibold">Edd</span></span>
+      <span id="deviceBadge" class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full bg-white/10 text-emerald-200 text-[10px] font-medium border border-white/10">
+        Otomatis Deteksi Layar
+      </span>
     </div>
 
-    <div class="flex items-center gap-1 bg-slate-950/60 p-1 rounded-xl border border-white/10">
-      <button onclick="setViewMode('mobile')" id="btnModeMobile" class="px-3.5 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-        Mode HP (Chat)
+    <!-- Compact Mode Pill Switcher -->
+    <div class="flex items-center gap-0.5 bg-slate-950/70 p-0.5 rounded-xl border border-white/10">
+      <button onclick="setViewMode('mobile')" id="btnModeMobile" class="px-2.5 sm:px-3 py-1 rounded-lg font-bold transition-all flex items-center gap-1 text-[11px] sm:text-xs whitespace-nowrap">
+        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        <span>HP Chat</span>
       </button>
-      <button onclick="setViewMode('desktop')" id="btnModeDesktop" class="px-3.5 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-        Mode Web/PC (Statistik)
+      <button onclick="setViewMode('desktop')" id="btnModeDesktop" class="px-2.5 sm:px-3 py-1 rounded-lg font-bold transition-all flex items-center gap-1 text-[11px] sm:text-xs whitespace-nowrap">
+        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <span>Web Statistik</span>
       </button>
     </div>
 
-    <div class="flex items-center gap-2">
-      <button onclick="openModal('shortcutModal')" class="text-emerald-300 hover:text-emerald-200 font-semibold hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg hover:bg-white/5 transition">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-        Pasang di Layar Utama HP
+    <!-- Right Actions -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="openModal('shortcutModal')" class="text-emerald-300 hover:text-emerald-200 font-semibold hidden lg:inline-flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-white/5 transition">
+        + Layar Utama
       </button>
-      <button onclick="openModal('backupModal')" class="bg-white/10 hover:bg-white/15 border border-white/10 px-3 py-1.5 rounded-xl text-slate-100 font-semibold transition">
-        Backup Data
+      <button onclick="openModal('backupModal')" title="Backup Data" class="bg-white/10 hover:bg-white/15 border border-white/10 px-2.5 py-1 rounded-lg text-slate-100 font-semibold text-[11px] sm:text-xs transition flex items-center gap-1">
+        <svg class="w-3.5 h-3.5 sm:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span class="hidden sm:inline">Backup</span>
       </button>
     </div>
   </div>
@@ -123,101 +136,101 @@
   <!-- ===================================================================== -->
   <!-- VIEW 1: MODE HP (LAYAR UTAMA KHUSUS CHAT PENCATATAN TRANSAKSI)        -->
   <!-- ===================================================================== -->
-  <div id="mobileChatView" class="hidden flex-1 flex justify-center items-center py-0 sm:py-4 px-0 sm:px-4">
-    <!-- Mobile Frame Container -->
-    <div class="w-full max-w-md bg-white flex flex-col h-[calc(100vh-48px)] sm:h-[calc(100vh-80px)] sm:max-h-[820px] sm:rounded-[32px] shadow-[0_24px_60px_-15px_rgba(15,23,42,0.22)] border border-slate-200/90 relative overflow-hidden">
+  <div id="mobileChatView" class="hidden flex-1 flex justify-center items-center p-0 sm:p-4">
+    <!-- Mobile Frame Container (Fits 100% viewport cleanly without clipping bottom input) -->
+    <div class="w-full max-w-md bg-white flex flex-col mobile-app-shell sm:rounded-[30px] shadow-[0_24px_60px_-15px_rgba(15,23,42,0.22)] sm:border border-slate-200/90 relative overflow-hidden">
       
-      <!-- Mobile Chat Header -->
-      <header class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-700 text-white px-4 pt-3.5 pb-3 flex items-center justify-between shadow-md shrink-0 z-10">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-100 to-teal-200 text-emerald-900 flex items-center justify-center font-extrabold text-base shadow-inner relative ring-2 ring-white/25">
+      <!-- Mobile Chat Header (Compact & Clean) -->
+      <header class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-700 text-white px-3.5 py-2.5 flex items-center justify-between shadow-sm shrink-0 z-10">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-100 to-teal-200 text-emerald-900 flex items-center justify-center font-extrabold text-sm shadow-inner relative ring-2 ring-white/25 shrink-0">
             Edd
-            <span class="w-3 h-3 bg-lime-400 border-2 border-emerald-800 rounded-full absolute -bottom-0.5 -right-0.5"></span>
+            <span class="w-2.5 h-2.5 bg-lime-400 border-2 border-emerald-800 rounded-full absolute -bottom-0.5 -right-0.5"></span>
           </div>
-          <div>
-            <h1 class="font-extrabold text-sm leading-tight flex items-center gap-1.5 tracking-tight">
-              Asisten Catat FinPlan
-              <span class="text-[10px] bg-white/15 backdrop-blur-xs border border-white/20 px-2 py-0.5 rounded-full font-semibold">AI Chat</span>
-            </h1>
-            <p class="text-[11px] text-emerald-100/90 mt-0.5" id="mobileHeaderSaldo">Sisa Uang: Rp 0 • Ketik transaksi di sini</p>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="font-extrabold text-sm leading-tight truncate tracking-tight">Asisten FinPlan</h1>
+              <span class="text-[9px] bg-white/15 border border-white/20 px-1.5 py-0.5 rounded-full font-bold shrink-0">AI Chat</span>
+            </div>
+            <p class="text-[11px] text-emerald-100/90 truncate mt-0.5" id="mobileHeaderSaldo">Sisa Uang: Rp 0</p>
           </div>
         </div>
-        <div class="flex items-center gap-1">
-          <button onclick="openModal('shortcutModal')" title="Pasang ke Layar Utama HP" class="p-2 hover:bg-white/15 rounded-xl transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        <div class="flex items-center gap-1 shrink-0">
+          <button onclick="openModal('shortcutModal')" title="Pasang ke Layar Utama HP" class="w-8 h-8 flex items-center justify-center hover:bg-white/15 rounded-xl transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
           </button>
-          <button onclick="setViewMode('desktop')" title="Lihat Statistik & History Web" class="p-2 hover:bg-white/15 rounded-xl transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+          <button onclick="setViewMode('desktop')" title="Lihat Statistik & History Web" class="w-8 h-8 flex items-center justify-center hover:bg-white/15 rounded-xl transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
           </button>
         </div>
       </header>
 
-      <!-- Mini Ringkasan Glass Cards -->
-      <div class="bg-gradient-to-b from-teal-800 to-emerald-900 text-white px-3.5 py-2.5 grid grid-cols-3 gap-2 text-center text-[11px] shrink-0 shadow-inner">
-        <div class="bg-white/10 backdrop-blur-xs border border-white/10 rounded-xl py-1.5 px-2">
-          <span class="text-emerald-200/90 block text-[10px] font-medium">Uang Masuk</span>
-          <span class="font-extrabold text-emerald-300 text-xs tracking-tight" id="chatStatMasuk">Rp 0</span>
+      <!-- Mini Ringkasan Glass Cards (Sleek & Proportionate) -->
+      <div class="bg-gradient-to-b from-teal-800 to-emerald-900 text-white px-3 py-2 grid grid-cols-3 gap-1.5 text-center shrink-0 border-t border-white/10">
+        <div class="bg-white/10 backdrop-blur-xs border border-white/10 rounded-xl py-1 px-1.5">
+          <span class="text-emerald-200/90 block text-[9px] uppercase tracking-wider font-semibold">Masuk</span>
+          <span class="font-extrabold text-emerald-300 text-xs tracking-tight block truncate" id="chatStatMasuk">Rp 0</span>
         </div>
-        <div class="bg-white/10 backdrop-blur-xs border border-white/10 rounded-xl py-1.5 px-2">
-          <span class="text-emerald-200/90 block text-[10px] font-medium">Terpakai</span>
-          <span class="font-extrabold text-rose-300 text-xs tracking-tight" id="chatStatKeluar">Rp 0</span>
+        <div class="bg-white/10 backdrop-blur-xs border border-white/10 rounded-xl py-1 px-1.5">
+          <span class="text-emerald-200/90 block text-[9px] uppercase tracking-wider font-semibold">Terpakai</span>
+          <span class="font-extrabold text-rose-300 text-xs tracking-tight block truncate" id="chatStatKeluar">Rp 0</span>
         </div>
-        <div class="bg-white/15 backdrop-blur-xs border border-emerald-300/25 rounded-xl py-1.5 px-2 shadow-xs">
-          <span class="text-emerald-100 block text-[10px] font-medium">Sisa Aman</span>
-          <span class="font-extrabold text-white text-xs tracking-tight" id="chatStatSisa">Rp 0</span>
+        <div class="bg-white/15 backdrop-blur-xs border border-emerald-300/25 rounded-xl py-1 px-1.5 shadow-2xs">
+          <span class="text-emerald-100 block text-[9px] uppercase tracking-wider font-semibold">Sisa Aman</span>
+          <span class="font-extrabold text-white text-xs tracking-tight block truncate" id="chatStatSisa">Rp 0</span>
         </div>
       </div>
 
       <!-- Chat Messages Stream -->
-      <main id="chatContainer" class="flex-1 overflow-y-auto p-4 space-y-3.5 chat-bg-pattern">
+      <main id="chatContainer" class="flex-1 overflow-y-auto px-3.5 py-3 space-y-3 chat-bg-pattern">
         <!-- Messages rendered by JS -->
       </main>
 
       <!-- Quick Example Suggestions Chips -->
-      <div class="bg-white/95 backdrop-blur-xs px-3 pt-2.5 pb-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 border-t border-slate-200/80">
-        <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider shrink-0 mr-0.5">Cepat:</span>
-        <button onclick="fillAndSendChat('Nasi padang 28rb')" class="shrink-0 text-xs bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200/90 hover:border-emerald-300 px-3 py-1 rounded-full font-medium shadow-2xs transition">
+      <div class="bg-white px-3 pt-2 pb-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 border-t border-slate-200/80">
+        <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider shrink-0">Cepat:</span>
+        <button onclick="fillAndSendChat('Nasi padang 28rb')" class="shrink-0 text-[11px] bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200/90 hover:border-emerald-300 px-2.5 py-1 rounded-full font-medium transition">
           🍛 Nasi padang 28rb
         </button>
-        <button onclick="fillAndSendChat('Kopi susu 22.000')" class="shrink-0 text-xs bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200/90 hover:border-emerald-300 px-3 py-1 rounded-full font-medium shadow-2xs transition">
-          ☕ Kopi susu 22.000
+        <button onclick="fillAndSendChat('Kopi susu 22.000')" class="shrink-0 text-[11px] bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200/90 hover:border-emerald-300 px-2.5 py-1 rounded-full font-medium transition">
+          ☕ Kopi 22rb
         </button>
-        <button onclick="fillAndSendChat('Bensin pertamax 50rb')" class="shrink-0 text-xs bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200/90 hover:border-emerald-300 px-3 py-1 rounded-full font-medium shadow-2xs transition">
+        <button onclick="fillAndSendChat('Bensin pertamax 50rb')" class="shrink-0 text-[11px] bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200/90 hover:border-emerald-300 px-2.5 py-1 rounded-full font-medium transition">
           ⛽ Bensin 50rb
         </button>
-        <button onclick="fillAndSendChat('Gaji masuk 7,5 juta')" class="shrink-0 text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full font-bold shrink-0 transition">
-          💰 + Gaji 7,5 juta
+        <button onclick="fillAndSendChat('Gaji masuk 7,5 juta')" class="shrink-0 text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full font-bold transition">
+          💰 + Gaji 7,5jt
         </button>
-        <button onclick="fillAndSendChat('Cek saldo')" class="shrink-0 text-xs bg-slate-800 hover:bg-slate-900 text-white px-3 py-1 rounded-full font-semibold transition">
-          📊 Cek saldo
+        <button onclick="fillAndSendChat('Cek saldo')" class="shrink-0 text-[11px] bg-slate-800 hover:bg-slate-900 text-white px-2.5 py-1 rounded-full font-semibold transition">
+          📊 Saldo
         </button>
       </div>
 
-      <!-- Bottom Chat Input Bar -->
-      <form id="chatForm" onsubmit="handleChatSubmit(event)" class="bg-white px-3 py-2.5 flex items-end gap-2 shrink-0 border-t border-slate-100">
+      <!-- Bottom Chat Input Bar (Always pinned cleanly at the bottom) -->
+      <form id="chatForm" onsubmit="handleChatSubmit(event)" class="bg-white px-3 py-2 flex items-center gap-2 shrink-0 border-t border-slate-100 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         <!-- Attachment / Receipt Photo Button -->
-        <label title="Kirim Foto Struk" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-600 flex items-center justify-center cursor-pointer shrink-0 transition">
+        <label title="Kirim Foto Struk" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-600 flex items-center justify-center cursor-pointer shrink-0 transition">
           <input type="file" accept="image/*" class="hidden" onchange="handleReceiptUploadChat(event)" />
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
         </label>
 
         <!-- Text Input -->
-        <div class="flex-1 bg-slate-100/90 rounded-2xl border border-slate-200/80 px-3.5 py-2 flex items-center focus-within:bg-white focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/15 transition">
+        <div class="flex-1 bg-slate-100 rounded-full border border-slate-200/80 px-3.5 py-1.5 flex items-center focus-within:bg-white focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/15 transition">
           <input
             type="text"
             id="chatInput"
             autocomplete="off"
-            placeholder="Ketik pengeluaran/pemasukan... (cth: Bakso 20rb)"
+            placeholder="Ketik catatan... (cth: Bakso 20rb)"
             class="w-full text-sm bg-transparent outline-none text-slate-800 placeholder:text-slate-400"
           />
-          <button type="button" id="voiceBtn" onclick="toggleVoiceInput()" title="Dikte Suara" class="text-slate-400 hover:text-emerald-600 ml-1.5 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          <button type="button" id="voiceBtn" onclick="toggleVoiceInput()" title="Dikte Suara" class="text-slate-400 hover:text-emerald-600 ml-1.5 transition shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
           </button>
         </div>
 
         <!-- Send Button -->
-        <button type="submit" class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 active:scale-95 text-white flex items-center justify-center shadow-md shadow-emerald-600/25 shrink-0 transition">
-          <svg class="w-5 h-5 translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        <button type="submit" class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 active:scale-95 text-white flex items-center justify-center shadow-md shadow-emerald-600/25 shrink-0 transition">
+          <svg class="w-4 h-4 translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
         </button>
       </form>
     </div>
@@ -226,7 +239,7 @@
   <!-- ===================================================================== -->
   <!-- VIEW 2: MODE WEB / PC (KHUSUS STATISTIK KEUANGAN & HISTORY LENGKAP)   -->
   <!-- ===================================================================== -->
-  <div id="desktopDashboardView" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
+  <div id="desktopDashboardView" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
     
     <!-- Dashboard Hero Banner -->
     <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-emerald-950 to-teal-950 p-6 sm:p-8 text-white shadow-xl border border-emerald-800/40">
@@ -817,7 +830,7 @@
         if (msg.sender === 'user') {
           wrapper.innerHTML = `
             <div class="max-w-[82%] bg-gradient-to-br from-emerald-600 to-teal-700 text-white px-3.5 py-2.5 rounded-2xl rounded-tr-xs shadow-sm">
-              <p class="text-sm whitespace-pre-line leading-snug font-medium">${escapeHTML(msg.text)}</p>
+              <p class="text-[13.5px] whitespace-pre-line leading-snug font-medium">${escapeHTML(msg.text)}</p>
               <div class="text-[10px] text-emerald-100/80 text-right mt-1 flex items-center justify-end gap-1">
                 <span>${msg.time}</span>
                 <span>✓✓</span>
@@ -829,20 +842,20 @@
           const isInc = tx.type === 'income';
           const catStyle = getCategoryStyle(tx.category);
           wrapper.innerHTML = `
-            <div class="max-w-[88%] bg-white text-slate-900 p-3.5 rounded-2xl rounded-tl-xs shadow-sm border border-slate-200/80 space-y-2.5">
+            <div class="max-w-[88%] bg-white text-slate-900 p-3 rounded-2xl rounded-tl-xs shadow-sm border border-slate-200/80 space-y-2">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isInc ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isInc ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
                   ${isInc ? '✓ Pemasukan Tercatat' : '✓ Pengeluaran Tercatat'}
                 </span>
                 <button onclick="deleteTransactionFromChat('${tx.id}')" class="text-[11px] text-slate-400 hover:text-rose-600 font-semibold transition">Batal</button>
               </div>
-              <div class="bg-slate-50/80 p-2.5 rounded-xl border border-slate-100">
+              <div class="bg-slate-50/90 p-2.5 rounded-xl border border-slate-100">
                 <div class="text-[11px] font-semibold ${catStyle.text} flex items-center gap-1">
                   <span>${catStyle.icon}</span>
                   <span>${escapeHTML(tx.category)}</span>
                 </div>
                 <div class="font-bold text-sm text-slate-900 mt-0.5">${escapeHTML(tx.description)}</div>
-                <div class="text-lg font-extrabold mt-0.5 tracking-tight ${isInc ? 'text-emerald-600' : 'text-rose-600'}">
+                <div class="text-base font-extrabold mt-0.5 tracking-tight ${isInc ? 'text-emerald-600' : 'text-rose-600'}">
                   ${isInc ? '+' : '-'} ${formatRupiah(tx.amount)}
                 </div>
               </div>
@@ -854,8 +867,8 @@
           `;
         } else {
           wrapper.innerHTML = `
-            <div class="max-w-[85%] bg-white text-slate-800 px-3.5 py-2.5 rounded-2xl rounded-tl-xs shadow-xs border border-slate-200/80">
-              <p class="text-sm whitespace-pre-line leading-relaxed">${escapeHTML(msg.text)}</p>
+            <div class="max-w-[86%] bg-white text-slate-800 px-3.5 py-2.5 rounded-2xl rounded-tl-xs shadow-xs border border-slate-200/80">
+              <p class="text-[13.5px] whitespace-pre-line leading-relaxed">${escapeHTML(msg.text)}</p>
               <div class="text-[10px] text-slate-400 text-right mt-1">${msg.time}</div>
             </div>
           `;
@@ -870,7 +883,7 @@
 
     function updateMiniChatStats() {
       const stats = calculateTotals();
-      document.getElementById('mobileHeaderSaldo').textContent = `Sisa Uang: ${formatRupiah(stats.balance)} • Ketik transaksi di sini`;
+      document.getElementById('mobileHeaderSaldo').textContent = `Sisa Uang: ${formatRupiah(stats.balance)} • Online`;
       document.getElementById('chatStatMasuk').textContent = formatRupiah(stats.income);
       document.getElementById('chatStatKeluar').textContent = formatRupiah(stats.expense);
       document.getElementById('chatStatSisa').textContent = formatRupiah(stats.balance);
