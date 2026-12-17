@@ -2,7 +2,12 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#065f46" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FinPlan Chat" />
   <title>FinPlan - Catat via Chat HP & Statistik Lengkap PC</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,13 +20,24 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    :root {
+      --app-height: 100dvh;
+    }
+
     html, body {
-      height: 100%;
+      height: var(--app-height);
+      min-height: var(--app-height);
       margin: 0;
       padding: 0;
       background: radial-gradient(circle at top left, #ecfdf5 0%, #f1f5f9 45%, #e2e8f0 100%);
       color: #0f172a;
       overflow-x: hidden;
+    }
+
+    /* Lock body scroll cleanly only when in Mobile Chat mode so keyboard resize feels native */
+    body.mobile-chat-active {
+      overflow: hidden;
+      overscroll-behavior-y: none;
     }
 
     /* Custom Scrollbar */
@@ -40,23 +56,26 @@
       background: rgba(100, 116, 139, 0.7);
     }
 
-    /* Chat Bubble Animations */
-    @keyframes popIn {
-      0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+    /* Fluid Spring Bubble Animations */
+    @keyframes bubbleSlideUp {
+      0% { opacity: 0; transform: translateY(14px) scale(0.95); }
+      70% { opacity: 1; transform: translateY(-2px) scale(1.005); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
     .chat-bubble {
-      animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: bubbleSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     /* Soft Modern Mint & Botanical Chat Wallpaper */
     .chat-bg-pattern {
-      background-color: #f4f7f5;
+      background-color: #f3f7f5;
       background-image:
-        radial-gradient(at 10% 10%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
-        radial-gradient(at 90% 85%, rgba(20, 184, 166, 0.07) 0px, transparent 50%),
+        radial-gradient(at 12% 12%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
+        radial-gradient(at 88% 85%, rgba(20, 184, 166, 0.07) 0px, transparent 50%),
         radial-gradient(#cbd5e1 0.65px, transparent 0.65px);
       background-size: 100% 100%, 100% 100%, 18px 18px;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
     }
 
     /* Hide scrollbar for quick chips */
@@ -70,7 +89,7 @@
 
     /* Glass & Card Hover Polish */
     .glass-bar {
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(15, 23, 42, 0.94);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
     }
@@ -82,22 +101,47 @@
       box-shadow: 0 14px 30px -10px rgba(15, 23, 42, 0.08);
     }
 
-    /* Mobile Full-Height App Shell using Dynamic Viewport Height (100dvh) */
+    /* Fluid Fullscreen Mobile Chat Container (Adapts dynamically to virtual keyboard) */
     .mobile-app-shell {
-      height: calc(100dvh - 46px);
+      height: calc(var(--app-height) - 44px);
+      width: 100%;
+    }
+    /* When opened from Home Screen (PWA Standalone), hide top browser switcher bar on mobile for native app feel */
+    @media all and (display-mode: standalone) {
+      .standalone-hide-on-mobile {
+        display: none !important;
+      }
+      .mobile-app-shell {
+        height: var(--app-height) !important;
+      }
     }
     @media (min-width: 640px) {
       .mobile-app-shell {
-        height: calc(100dvh - 78px);
-        max-height: 820px;
+        height: calc(var(--app-height) - 76px);
+        max-height: 840px;
       }
+    }
+
+    /* Smooth accordion collapse for mobile stats drawer */
+    .stats-drawer {
+      transition: max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, padding 0.22s ease;
+      max-height: 90px;
+      opacity: 1;
+      overflow: hidden;
+    }
+    .stats-drawer.collapsed {
+      max-height: 0px;
+      opacity: 0;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      border-top-width: 0 !important;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="flex flex-col">
 
-  <!-- TOP MODE SWITCHER BAR (Compact 1-row bar on mobile so it never eats vertical space) -->
-  <div class="glass-bar text-white px-3 sm:px-4 h-[46px] text-xs flex items-center justify-between gap-2 z-50 sticky top-0 border-b border-white/10 shadow-md shrink-0">
+  <!-- TOP MODE SWITCHER BAR (Automatically hidden when launched in PWA Standalone mode on mobile) -->
+  <div id="topModeBar" class="glass-bar text-white px-3 sm:px-4 h-[44px] text-xs flex items-center justify-between gap-2 z-50 sticky top-0 border-b border-white/10 shadow-md shrink-0">
     <!-- Brand -->
     <div class="flex items-center gap-2 shrink-0">
       <div class="w-6 h-6 rounded-lg bg-gradient-to-br from-emerald-400 to-teal-600 text-slate-950 font-extrabold text-[11px] flex items-center justify-center shadow-xs">
@@ -110,12 +154,12 @@
     </div>
 
     <!-- Compact Mode Pill Switcher -->
-    <div class="flex items-center gap-0.5 bg-slate-950/70 p-0.5 rounded-xl border border-white/10">
-      <button onclick="setViewMode('mobile')" id="btnModeMobile" class="px-2.5 sm:px-3 py-1 rounded-lg font-bold transition-all flex items-center gap-1 text-[11px] sm:text-xs whitespace-nowrap">
+    <div class="flex items-center gap-0.5 bg-slate-950/75 p-0.5 rounded-xl border border-white/10">
+      <button onclick="setViewMode('mobile')" id="btnModeMobile" class="px-2.5 sm:px-3 py-1 rounded-lg font-bold transition-all flex items-center gap-1 text-[11px] sm:text-xs whitespace-nowrap active:scale-95">
         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
         <span>HP Chat</span>
       </button>
-      <button onclick="setViewMode('desktop')" id="btnModeDesktop" class="px-2.5 sm:px-3 py-1 rounded-lg font-bold transition-all flex items-center gap-1 text-[11px] sm:text-xs whitespace-nowrap">
+      <button onclick="setViewMode('desktop')" id="btnModeDesktop" class="px-2.5 sm:px-3 py-1 rounded-lg font-bold transition-all flex items-center gap-1 text-[11px] sm:text-xs whitespace-nowrap active:scale-95">
         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
         <span>Web Statistik</span>
       </button>
@@ -124,9 +168,9 @@
     <!-- Right Actions -->
     <div class="flex items-center gap-1.5 shrink-0">
       <button onclick="openModal('shortcutModal')" class="text-emerald-300 hover:text-emerald-200 font-semibold hidden lg:inline-flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-white/5 transition">
-        + Layar Utama
+        + Widget & Layar Utama
       </button>
-      <button onclick="openModal('backupModal')" title="Backup Data" class="bg-white/10 hover:bg-white/15 border border-white/10 px-2.5 py-1 rounded-lg text-slate-100 font-semibold text-[11px] sm:text-xs transition flex items-center gap-1">
+      <button onclick="openModal('backupModal')" title="Backup Data" class="bg-white/10 hover:bg-white/15 active:scale-95 border border-white/10 px-2.5 py-1 rounded-lg text-slate-100 font-semibold text-[11px] sm:text-xs transition flex items-center gap-1">
         <svg class="w-3.5 h-3.5 sm:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         <span class="hidden sm:inline">Backup</span>
       </button>
@@ -134,39 +178,42 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 1: MODE HP (LAYAR UTAMA KHUSUS CHAT PENCATATAN TRANSAKSI)        -->
+  <!-- VIEW 1: MODE HP (FLUID EDGE-TO-EDGE CHAT PENCATATAN TRANSAKSI)        -->
   <!-- ===================================================================== -->
   <div id="mobileChatView" class="hidden flex-1 flex justify-center items-center p-0 sm:p-4">
-    <!-- Mobile Frame Container (Fits 100% viewport cleanly without clipping bottom input) -->
-    <div class="w-full max-w-md bg-white flex flex-col mobile-app-shell sm:rounded-[30px] shadow-[0_24px_60px_-15px_rgba(15,23,42,0.22)] sm:border border-slate-200/90 relative overflow-hidden">
+    <!-- Edge-to-edge on mobile, floating card on desktop preview -->
+    <div class="w-full sm:max-w-md bg-white flex flex-col mobile-app-shell sm:rounded-[30px] sm:shadow-[0_24px_60px_-15px_rgba(15,23,42,0.22)] sm:border border-slate-200/90 relative overflow-hidden">
       
-      <!-- Mobile Chat Header (Compact & Clean) -->
-      <header class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-700 text-white px-3.5 py-2.5 flex items-center justify-between shadow-sm shrink-0 z-10">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-100 to-teal-200 text-emerald-900 flex items-center justify-center font-extrabold text-sm shadow-inner relative ring-2 ring-white/25 shrink-0">
+      <!-- Mobile Chat Header (Tap header to toggle mini balance drawer) -->
+      <header class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-700 text-white px-3.5 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] flex items-center justify-between shadow-sm shrink-0 z-10">
+        <div onclick="toggleMobileStatsDrawer()" class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer select-none">
+          <div class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-100 to-teal-200 text-emerald-900 flex items-center justify-center font-extrabold text-sm shadow-inner relative ring-2 ring-white/25 shrink-0">
             Edd
-            <span class="w-2.5 h-2.5 bg-lime-400 border-2 border-emerald-800 rounded-full absolute -bottom-0.5 -right-0.5"></span>
+            <span class="w-2.5 h-2.5 bg-lime-400 border-2 border-emerald-800 rounded-full absolute bottom-0 right-0"></span>
           </div>
-          <div class="min-w-0">
+          <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5">
-              <h1 class="font-extrabold text-sm leading-tight truncate tracking-tight">Asisten FinPlan</h1>
+              <h1 class="font-extrabold text-[14px] leading-tight truncate tracking-tight">Asisten FinPlan</h1>
               <span class="text-[9px] bg-white/15 border border-white/20 px-1.5 py-0.5 rounded-full font-bold shrink-0">AI Chat</span>
             </div>
-            <p class="text-[11px] text-emerald-100/90 truncate mt-0.5" id="mobileHeaderSaldo">Sisa Uang: Rp 0</p>
+            <div class="flex items-center gap-1 text-[11px] text-emerald-100/95 truncate mt-0.5">
+              <span id="mobileHeaderSaldo" class="truncate">Sisa: Rp 0</span>
+              <svg id="drawerChevron" class="w-3 h-3 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
           </div>
         </div>
-        <div class="flex items-center gap-1 shrink-0">
-          <button onclick="openModal('shortcutModal')" title="Pasang ke Layar Utama HP" class="w-8 h-8 flex items-center justify-center hover:bg-white/15 rounded-xl transition">
+        <div class="flex items-center gap-1 shrink-0 ml-2">
+          <button onclick="openModal('shortcutModal')" title="Panduan Widget & Layar Utama HP" class="w-8 h-8 flex items-center justify-center hover:bg-white/15 active:scale-90 rounded-full transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
           </button>
-          <button onclick="setViewMode('desktop')" title="Lihat Statistik & History Web" class="w-8 h-8 flex items-center justify-center hover:bg-white/15 rounded-xl transition">
+          <button onclick="setViewMode('desktop')" title="Lihat Statistik & History Web" class="w-8 h-8 flex items-center justify-center hover:bg-white/15 active:scale-90 rounded-full transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
           </button>
         </div>
       </header>
 
-      <!-- Mini Ringkasan Glass Cards (Sleek & Proportionate) -->
-      <div class="bg-gradient-to-b from-teal-800 to-emerald-900 text-white px-3 py-2 grid grid-cols-3 gap-1.5 text-center shrink-0 border-t border-white/10">
+      <!-- Collapsible Mini Ringkasan Cards (Auto-hides smoothly when typing so chat stays spacious) -->
+      <div id="mobileStatsDrawer" class="stats-drawer bg-gradient-to-b from-teal-800 to-emerald-900 text-white px-3 py-2 grid grid-cols-3 gap-1.5 text-center shrink-0 border-t border-white/10">
         <div class="bg-white/10 backdrop-blur-xs border border-white/10 rounded-xl py-1 px-1.5">
           <span class="text-emerald-200/90 block text-[9px] uppercase tracking-wider font-semibold">Masuk</span>
           <span class="font-extrabold text-emerald-300 text-xs tracking-tight block truncate" id="chatStatMasuk">Rp 0</span>
@@ -186,51 +233,54 @@
         <!-- Messages rendered by JS -->
       </main>
 
-      <!-- Quick Example Suggestions Chips -->
-      <div class="bg-white px-3 pt-2 pb-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 border-t border-slate-200/80">
+      <!-- Quick Example Suggestions Chips (Touch-friendly pill bar) -->
+      <div class="bg-white/95 backdrop-blur-xs px-3 pt-2 pb-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 border-t border-slate-200/70">
         <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider shrink-0">Cepat:</span>
-        <button onclick="fillAndSendChat('Nasi padang 28rb')" class="shrink-0 text-[11px] bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200/90 hover:border-emerald-300 px-2.5 py-1 rounded-full font-medium transition">
+        <button type="button" onclick="fillAndSendChat('Nasi padang 28rb')" class="shrink-0 text-xs bg-slate-50 hover:bg-emerald-50 active:scale-95 text-slate-700 hover:text-emerald-800 border border-slate-200/90 px-3 py-1 rounded-full font-medium transition">
           🍛 Nasi padang 28rb
         </button>
-        <button onclick="fillAndSendChat('Kopi susu 22.000')" class="shrink-0 text-[11px] bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200/90 hover:border-emerald-300 px-2.5 py-1 rounded-full font-medium transition">
+        <button type="button" onclick="fillAndSendChat('Kopi susu 22.000')" class="shrink-0 text-xs bg-slate-50 hover:bg-emerald-50 active:scale-95 text-slate-700 hover:text-emerald-800 border border-slate-200/90 px-3 py-1 rounded-full font-medium transition">
           ☕ Kopi 22rb
         </button>
-        <button onclick="fillAndSendChat('Bensin pertamax 50rb')" class="shrink-0 text-[11px] bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200/90 hover:border-emerald-300 px-2.5 py-1 rounded-full font-medium transition">
+        <button type="button" onclick="fillAndSendChat('Bensin pertamax 50rb')" class="shrink-0 text-xs bg-slate-50 hover:bg-emerald-50 active:scale-95 text-slate-700 hover:text-emerald-800 border border-slate-200/90 px-3 py-1 rounded-full font-medium transition">
           ⛽ Bensin 50rb
         </button>
-        <button onclick="fillAndSendChat('Gaji masuk 7,5 juta')" class="shrink-0 text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full font-bold transition">
+        <button type="button" onclick="fillAndSendChat('Gaji masuk 7,5 juta')" class="shrink-0 text-xs bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full font-bold transition">
           💰 + Gaji 7,5jt
         </button>
-        <button onclick="fillAndSendChat('Cek saldo')" class="shrink-0 text-[11px] bg-slate-800 hover:bg-slate-900 text-white px-2.5 py-1 rounded-full font-semibold transition">
+        <button type="button" onclick="fillAndSendChat('Cek saldo')" class="shrink-0 text-xs bg-slate-800 hover:bg-slate-900 active:scale-95 text-white px-3 py-1 rounded-full font-semibold transition">
           📊 Saldo
         </button>
       </div>
 
-      <!-- Bottom Chat Input Bar (Always pinned cleanly at the bottom) -->
-      <form id="chatForm" onsubmit="handleChatSubmit(event)" class="bg-white px-3 py-2 flex items-center gap-2 shrink-0 border-t border-slate-100 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+      <!-- Bottom Chat Input Bar (Auto-expanding textarea + tactile buttons) -->
+      <form id="chatForm" onsubmit="handleChatSubmit(event)" class="bg-white px-2.5 py-2 flex items-end gap-2 shrink-0 border-t border-slate-100 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         <!-- Attachment / Receipt Photo Button -->
-        <label title="Kirim Foto Struk" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-600 flex items-center justify-center cursor-pointer shrink-0 transition">
+        <label title="Kirim Foto Struk" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-emerald-50 active:scale-90 text-slate-600 hover:text-emerald-600 flex items-center justify-center cursor-pointer shrink-0 transition">
           <input type="file" accept="image/*" class="hidden" onchange="handleReceiptUploadChat(event)" />
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
         </label>
 
-        <!-- Text Input -->
-        <div class="flex-1 bg-slate-100 rounded-full border border-slate-200/80 px-3.5 py-1.5 flex items-center focus-within:bg-white focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/15 transition">
-          <input
-            type="text"
+        <!-- Fluid Auto-Growing Text Input -->
+        <div class="flex-1 bg-slate-100 rounded-3xl border border-slate-200/80 px-3.5 py-1.5 flex items-end focus-within:bg-white focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/15 transition min-h-[40px]">
+          <textarea
             id="chatInput"
+            rows="1"
+            enterkeyhint="send"
             autocomplete="off"
             placeholder="Ketik catatan... (cth: Bakso 20rb)"
-            class="w-full text-sm bg-transparent outline-none text-slate-800 placeholder:text-slate-400"
-          />
-          <button type="button" id="voiceBtn" onclick="toggleVoiceInput()" title="Dikte Suara" class="text-slate-400 hover:text-emerald-600 ml-1.5 transition shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            oninput="autoResizeInput(this)"
+            onkeydown="handleInputKeydown(event)"
+            class="w-full text-[15px] sm:text-sm bg-transparent outline-none text-slate-800 placeholder:text-slate-400 resize-none max-h-24 py-0.5 leading-snug"
+          ></textarea>
+          <button type="button" id="voiceBtn" onclick="toggleVoiceInput()" title="Dikte Suara" class="text-slate-400 hover:text-emerald-600 active:scale-90 ml-1.5 mb-0.5 transition shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
           </button>
         </div>
 
         <!-- Send Button -->
-        <button type="submit" class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 active:scale-95 text-white flex items-center justify-center shadow-md shadow-emerald-600/25 shrink-0 transition">
-          <svg class="w-4 h-4 translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        <button type="submit" class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 active:scale-90 text-white flex items-center justify-center shadow-md shadow-emerald-600/25 shrink-0 transition">
+          <svg class="w-5 h-5 translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
         </button>
       </form>
     </div>
@@ -256,7 +306,7 @@
           </div>
           <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Laporan Keuangan & Arus Kas</h1>
           <p class="text-sm text-emerald-100/80 mt-1 max-w-2xl">
-            Seluruh catatan transaksi yang diketik melalui Chat HP tersinkronisasi otomatis untuk analisis visual dan riwayat lengkap di Web.
+            Seluruh catatan transaksi yang dikirim dari Widget / Chat Layar Utama HP otomatis tersusun rapi di sini.
           </p>
         </div>
 
@@ -381,7 +431,7 @@
         </div>
 
         <div class="mt-5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 text-xs text-slate-600 leading-relaxed">
-          <strong class="text-slate-900">💡 Alur Praktis:</strong> Catat pengeluaran harian lewat chat di layar utama HP, lalu buka Web/PC ini untuk melihat grafik & riwayat lengkap.
+          <strong class="text-slate-900">💡 Alur Praktis:</strong> Catat pengeluaran harian lewat widget/chat di layar utama HP, lalu buka Web/PC ini untuk melihat grafik & riwayat lengkap.
         </div>
       </div>
     </div>
@@ -391,7 +441,7 @@
       <div class="p-6 sm:p-7 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 class="text-lg font-extrabold text-slate-900 tracking-tight">Riwayat Lengkap Transaksi (History)</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Semua riwayat transaksi yang dikirim lewat chat HP tercatat rapi di sini</p>
+          <p class="text-xs text-slate-500 mt-0.5">Semua riwayat transaksi yang dikirim lewat widget & chat HP tercatat rapi di sini</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -437,31 +487,38 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 1: PANDUAN PASANG KE LAYAR UTAMA HP (HOME SCREEN SHORTCUT)       -->
+  <!-- MODAL 1: PANDUAN WIDGET LAYAR UTAMA & PWA STANDALONE                   -->
   <!-- ===================================================================== -->
   <div id="shortcutModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4 max-h-[90dvh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="font-extrabold text-lg text-slate-900">Pasang Chat FinPlan ke Layar Utama HP</h3>
+        <h3 class="font-extrabold text-lg text-slate-900">Catat Langsung dari Layar Utama HP</h3>
         <button onclick="closeModal('shortcutModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center font-bold">&times;</button>
       </div>
-      <p class="text-xs text-slate-600 leading-relaxed">
-        Agar saat membuka ikon di layar utama HP langsung muncul tampilan <strong>Chat Pencatatan</strong> seperti aplikasi chat pribadi:
-      </p>
+      
       <div class="space-y-3 text-xs">
-        <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-100">
-          <div class="font-bold text-emerald-900 mb-1">1. Android (Google Chrome)</div>
-          <p class="text-emerald-800 leading-relaxed">Buka halaman ini di Chrome HP → ketuk ikon <strong>titik tiga (⋮)</strong> di pojok kanan atas → pilih <strong>"Tambahkan ke Layar utama"</strong> (Add to Home screen) → ketuk <strong>Tambahkan</strong>.</p>
+        <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200/80">
+          <div class="font-extrabold text-emerald-900 mb-1">1. Widget Kotak Ketik di Wallpaper HP (Tanpa Masuk Web)</div>
+          <p class="text-emerald-800 leading-relaxed mb-2">
+            Gunakan aplikasi <strong>HTTP Shortcuts</strong> (Android) atau <strong>Pintasan / Shortcuts</strong> (iPhone) untuk memunculkan kotak ketik di layar utama HP. Atur agar mengirim ke tautan:
+          </p>
+          <div class="flex items-center gap-1.5 bg-white p-2 rounded-xl border border-emerald-200">
+            <code id="widgetUrlPreview" class="text-[11px] text-emerald-950 font-mono truncate flex-1"></code>
+            <button onclick="copyWidgetUrl()" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold text-[10px] shrink-0 active:scale-95">Salin</button>
+          </div>
+          <p class="text-[11px] text-emerald-700 mt-1.5" id="copyStatusMsg">Ganti tulisan <strong>PESAN</strong> dengan variabel input teks dari widget HP Anda.</p>
         </div>
+
         <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-100">
-          <div class="font-bold text-sky-900 mb-1">2. iPhone / iOS (Safari)</div>
-          <p class="text-sky-800 leading-relaxed">Buka di Safari → ketuk tombol <strong>Bagikan (Share)</strong> di bawah → gulir ke bawah dan pilih <strong>"Tambah ke Layar Utama"</strong>.</p>
-        </div>
-        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-          <div class="font-bold text-slate-800 mb-1">3. Otomatis Mode HP vs PC</div>
-          <p class="text-slate-600 leading-relaxed">Saat dibuka dari HP, layar utama otomatis membuka <strong>Mode Chat</strong>. Saat dibuka dari Laptop/PC, otomatis menampilkan <strong>Statistik & History Keuangan</strong>.</p>
+          <div class="font-bold text-sky-900 mb-1">2. Ikon Aplikasi Layar Penuh (PWA Tanpa Bilah Browser)</div>
+          <p class="text-sky-800 leading-relaxed">
+            <strong>Android Chrome:</strong> Ketuk titik tiga (<strong>⋮</strong>) → <strong>Tambahkan ke Layar utama</strong>.<br>
+            <strong>iPhone Safari:</strong> Ketuk ikon <strong>Bagikan</strong> → <strong>Tambah ke Layar Utama</strong>.<br>
+            Saat dibuka dari ikon tersebut, bilah browser atas otomatis hilang total seperti aplikasi chat asli!
+          </p>
         </div>
       </div>
+
       <button onclick="closeModal('shortcutModal')" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition">
         Mengerti
       </button>
@@ -498,6 +555,47 @@
 
   <script>
     // =========================================================================
+    // DYNAMIC PWA MANIFEST & APP ICON GENERATOR (NO EXTERNAL FILES NEEDED)
+    // =========================================================================
+    (function setupDynamicPWA() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <defs>
+          <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#10b981"/>
+            <stop offset="100%" stop-color="#0f766e"/>
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="115" fill="url(#g)"/>
+        <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="800" font-size="220">FP</text>
+      </svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+      const appleIcon = document.createElement('link');
+      appleIcon.rel = 'apple-touch-icon';
+      appleIcon.href = iconUrl;
+      document.head.appendChild(appleIcon);
+
+      const manifestObj = {
+        name: 'FinPlan Chat Pencatatan',
+        short_name: 'FinPlan',
+        description: 'Pencatatan keuangan cepat via chat layar utama & statistik lengkap',
+        start_url: window.location.href.split('?')[0],
+        display: 'standalone',
+        background_color: '#065f46',
+        theme_color: '#065f46',
+        icons: [
+          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+    })();
+
+    // =========================================================================
     // STATE & LOCAL STORAGE MANAGEMENT
     // =========================================================================
     const STORAGE_KEY_TX = 'finplan_chat_transactions_v2';
@@ -514,8 +612,8 @@
     ];
 
     let currentMode = window.innerWidth < 768 ? 'mobile' : 'desktop';
+    let isStatsDrawerOpen = true;
 
-    // Category Badge Colors for Visual Polish
     const CATEGORY_STYLES = {
       'Makan & Minum': { bg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-200/70', bar: 'from-amber-400 to-orange-500', icon: '🍽️' },
       'Transportasi & Bensin': { bg: 'bg-sky-50', text: 'text-sky-700', border: 'border-sky-200/70', bar: 'from-sky-400 to-blue-600', icon: '⛽' },
@@ -528,6 +626,64 @@
 
     function getCategoryStyle(cat) {
       return CATEGORY_STYLES[cat] || CATEGORY_STYLES['Lainnya'];
+    }
+
+    // =========================================================================
+    // VISUAL VIEWPORT & KEYBOARD RESIZE HANDLER
+    // =========================================================================
+    function syncViewportHeight() {
+      const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      document.documentElement.style.setProperty('--app-height', `${vh}px`);
+
+      if (currentMode === 'mobile') {
+        const drawer = document.getElementById('mobileStatsDrawer');
+        const chevron = document.getElementById('drawerChevron');
+        const isKeyboardOpen = window.visualViewport && (window.innerHeight - window.visualViewport.height > 140);
+
+        if (isKeyboardOpen) {
+          drawer.classList.add('collapsed');
+          chevron.style.transform = 'rotate(-90deg)';
+        } else if (isStatsDrawerOpen) {
+          drawer.classList.remove('collapsed');
+          chevron.style.transform = 'rotate(0deg)';
+        }
+
+        const chatBox = document.getElementById('chatContainer');
+        if (chatBox) {
+          chatBox.scrollTop = chatBox.scrollHeight;
+        }
+      }
+    }
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncViewportHeight);
+      window.visualViewport.addEventListener('scroll', syncViewportHeight);
+    }
+    window.addEventListener('resize', syncViewportHeight);
+
+    function toggleMobileStatsDrawer() {
+      isStatsDrawerOpen = !isStatsDrawerOpen;
+      const drawer = document.getElementById('mobileStatsDrawer');
+      const chevron = document.getElementById('drawerChevron');
+      if (isStatsDrawerOpen) {
+        drawer.classList.remove('collapsed');
+        chevron.style.transform = 'rotate(0deg)';
+      } else {
+        drawer.classList.add('collapsed');
+        chevron.style.transform = 'rotate(-90deg)';
+      }
+    }
+
+    function autoResizeInput(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 96) + 'px';
+    }
+
+    function handleInputKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleChatSubmit(e);
+      }
     }
 
     // =========================================================================
@@ -561,20 +717,28 @@
       const desktopView = document.getElementById('desktopDashboardView');
       const btnMobile = document.getElementById('btnModeMobile');
       const btnDesktop = document.getElementById('btnModeDesktop');
+      const topBar = document.getElementById('topModeBar');
 
       if (mode === 'mobile') {
+        document.body.classList.add('mobile-chat-active');
+        if (window.innerWidth < 768) {
+          topBar.classList.add('standalone-hide-on-mobile');
+        }
         mobileView.classList.remove('hidden');
         desktopView.classList.add('hidden');
         btnMobile.classList.add('bg-gradient-to-r', 'from-emerald-400', 'to-teal-400', 'text-slate-950', 'shadow-sm');
         btnMobile.classList.remove('text-slate-300');
         btnDesktop.classList.remove('bg-gradient-to-r', 'from-emerald-400', 'to-teal-400', 'text-slate-950', 'shadow-sm');
         btnDesktop.classList.add('text-slate-300');
+        syncViewportHeight();
         renderChat();
         setTimeout(() => {
           const chatBox = document.getElementById('chatContainer');
           chatBox.scrollTop = chatBox.scrollHeight;
-        }, 50);
+        }, 60);
       } else {
+        document.body.classList.remove('mobile-chat-active');
+        topBar.classList.remove('standalone-hide-on-mobile');
         mobileView.classList.add('hidden');
         desktopView.classList.remove('hidden');
         btnDesktop.classList.add('bg-gradient-to-r', 'from-emerald-400', 'to-teal-400', 'text-slate-950', 'shadow-sm');
@@ -586,7 +750,7 @@
     }
 
     // =========================================================================
-    // NATURAL LANGUAGE CHAT PARSER (INDONESIAN CURRENCY & CATEGORY DETECTION)
+    // NATURAL LANGUAGE CHAT PARSER & URL WIDGET RECEIVER (?catat=...)
     // =========================================================================
     function parseChatTransaction(rawText) {
       const text = rawText.trim();
@@ -664,33 +828,20 @@
       };
     }
 
-    // =========================================================================
-    // CHAT INTERACTION HANDLERS
-    // =========================================================================
-    function fillAndSendChat(sampleText) {
-      const input = document.getElementById('chatInput');
-      input.value = sampleText;
-      handleChatSubmit(new Event('submit'));
-    }
-
-    function handleChatSubmit(e) {
-      e.preventDefault();
-      const input = document.getElementById('chatInput');
-      const rawText = input.value.trim();
-      if (!rawText) return;
+    function processIncomingText(rawText, sourceTag = '') {
+      const cleanText = rawText.trim();
+      if (!cleanText) return;
 
       const nowStr = formatTime(new Date());
 
       chatMessages.push({
         id: 'msg-u-' + Date.now(),
         sender: 'user',
-        text: rawText,
+        text: sourceTag ? `[${sourceTag}] ${cleanText}` : cleanText,
         time: nowStr
       });
 
-      input.value = '';
-
-      const parsed = parseChatTransaction(rawText);
+      const parsed = parseChatTransaction(cleanText);
 
       if (parsed.command === 'SUMMARY') {
         const stats = calculateTotals();
@@ -738,7 +889,39 @@
 
       saveState();
       renderChat();
+      renderDashboard();
       updateMiniChatStats();
+    }
+
+    function checkUrlWidgetPayload() {
+      const params = new URLSearchParams(window.location.search);
+      const widgetEntry = params.get('catat') || params.get('text') || params.get('q');
+      if (widgetEntry && widgetEntry.trim() !== '') {
+        processIncomingText(widgetEntry, 'Widget HP');
+        // Clean URL so refreshing page won't duplicate the entry
+        const cleanUrl = window.location.origin + window.location.pathname;
+        window.history.replaceState({}, document.title, cleanUrl);
+      }
+    }
+
+    // =========================================================================
+    // CHAT INTERACTION HANDLERS
+    // =========================================================================
+    function fillAndSendChat(sampleText) {
+      const input = document.getElementById('chatInput');
+      input.value = sampleText;
+      handleChatSubmit(new Event('submit'));
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const rawText = input.value.trim();
+      if (!rawText) return;
+
+      input.value = '';
+      input.style.height = 'auto';
+      processIncomingText(rawText);
     }
 
     function deleteTransactionFromChat(txId) {
@@ -754,6 +937,7 @@
         });
         saveState();
         renderChat();
+        renderDashboard();
         updateMiniChatStats();
       }
     }
@@ -883,7 +1067,7 @@
 
     function updateMiniChatStats() {
       const stats = calculateTotals();
-      document.getElementById('mobileHeaderSaldo').textContent = `Sisa Uang: ${formatRupiah(stats.balance)} • Online`;
+      document.getElementById('mobileHeaderSaldo').textContent = `Sisa: ${formatRupiah(stats.balance)}`;
       document.getElementById('chatStatMasuk').textContent = formatRupiah(stats.income);
       document.getElementById('chatStatKeluar').textContent = formatRupiah(stats.expense);
       document.getElementById('chatStatSisa').textContent = formatRupiah(stats.balance);
@@ -962,7 +1146,7 @@
       if (sortedCats.length === 0) {
         catContainer.innerHTML = `
           <div class="py-12 text-center text-sm text-slate-400 bg-slate-50/70 rounded-2xl border border-dashed border-slate-200">
-            Belum ada catatan pengeluaran. Kirim pesan transaksi lewat Mode Chat HP atau klik "Muat Data Contoh".
+            Belum ada catatan pengeluaran. Kirim pesan transaksi lewat Widget / Chat HP atau klik "Muat Data Contoh".
           </div>
         `;
         document.getElementById('topCategoryLabel').textContent = '-';
@@ -1113,11 +1297,28 @@
     }
 
     function openModal(id) {
+      if (id === 'shortcutModal') {
+        const baseUrl = window.location.href.split('?')[0];
+        document.getElementById('widgetUrlPreview').textContent = `${baseUrl}?catat=PESAN`;
+      }
       document.getElementById(id).classList.remove('hidden');
     }
 
     function closeModal(id) {
       document.getElementById(id).classList.add('hidden');
+    }
+
+    function copyWidgetUrl() {
+      const urlText = document.getElementById('widgetUrlPreview').textContent;
+      const tempInput = document.createElement('input');
+      tempInput.value = urlText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      const statusEl = document.getElementById('copyStatusMsg');
+      statusEl.innerHTML = '<strong class="text-emerald-900">✓ Tautan berhasil disalin!</strong> Tempel ke aplikasi widget HP Anda.';
     }
 
     function escapeHTML(str) {
@@ -1129,9 +1330,11 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      syncViewportHeight();
       const isMobileScreen = window.innerWidth < 768;
       document.getElementById('deviceBadge').textContent = isMobileScreen ? 'Terdeteksi Layar HP' : 'Terdeteksi Layar Web/PC';
       setViewMode(isMobileScreen ? 'mobile' : 'desktop');
+      checkUrlWidgetPayload();
     });
   </script>
 </body>
